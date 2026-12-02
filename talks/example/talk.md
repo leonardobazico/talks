@@ -106,4 +106,5 @@ an agent skill by `npm run setup-dev`.
 npm run lint && npm test && npm run build # run all three before calling a change done; pre-commit runs them for you on commit
 ```
 
-Pre-commit also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.
+Pre-commit runs lint, test, and build through `mise exec`, so hooks use the Node version pinned in `mise.toml`. It
+also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.

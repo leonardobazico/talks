@@ -1,0 +1,67 @@
+# Presentations
+
+Each talk is a responsive landing page built by Vite from a Markdown file. The talk text lives in
+`talks/<slug>/talk.md`, its look in an optional `talks/<slug>/theme.css`.
+
+For the full tour, run the dev server and open `/talks/example/`. That talk describes this repository and is kept
+current with it.
+
+## Prerequisites
+
+- [mise](https://mise.jdx.dev/) for the pinned Node version (`mise.toml`)
+- [pre-commit](https://pre-commit.com/) for git hooks
+- [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning
+- [uv](https://docs.astral.sh/uv/) and habit-hooks: `uv tool install "habit-hooks[typescript]"`
+
+## Setup
+
+```sh
+mise install
+npm run setup-dev
+```
+
+`setup-dev` runs `pre-commit install`, `npm ci`, and `npx --yes modern-web-guidance@latest install`. The last one
+installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) agent skill into
+`.agents/skills/`, which is gitignored. Update it with `npx modern-web-guidance@latest update`.
+
+## Commands
+
+| Command            | What it does                                                 |
+| ------------------ | ------------------------------------------------------------ |
+| `npm run dev`      | Dev server; `/` lists talks, `/talks/<slug>/` serves one     |
+| `npm run build`    | Static site in `dist/`                                       |
+| `npm run preview`  | Serves `dist/`                                               |
+| `npm test`         | Vitest suite                                                 |
+| `npm run lint`     | Typecheck, Prettier, ESLint, habit-hooks coaching on failure |
+| `npm run lint:fix` | Same, with Prettier and ESLint fixes applied                 |
+
+Pre-commit runs lint, test, and build when relevant files change, plus mdformat, gitleaks, and the conventional
+commit check.
+
+## Adding a talk
+
+1. Create `talks/<slug>/talk.md`, where `<slug>` matches `[a-z0-9-]+`, with YAML frontmatter:
+
+   ```md
+   ---
+   title: My talk
+   description: One sentence about it.
+   ---
+
+   # My talk
+   ```
+
+1. Optionally add `talks/<slug>/theme.css`, overriding tokens inside `@layer talk { ... }`.
+
+1. Optionally add `talks/<slug>/main.ts` when the talk needs JavaScript.
+
+Each `##` heading becomes a section. Opt a section into motion with a comment directly above its heading:
+
+```md
+<!-- motion: reveal=fade parallax=0.2 -->
+
+## A section that moves
+```
+
+`reveal` takes `fade` or `slide`; `parallax` takes a number from 0 to 1. Talk text is otherwise plain Markdown: raw
+HTML fails the build.
