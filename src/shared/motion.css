@@ -1,0 +1,45 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes reveal-slide {
+      from {
+        opacity: 0;
+        translate: 0 var(--motion-distance);
+      }
+    }
+
+    @keyframes parallax-drift {
+      from {
+        translate: 0 calc(var(--parallax-speed, 0) * var(--parallax-range));
+      }
+
+      to {
+        translate: 0 calc(var(--parallax-speed, 0) * var(--parallax-range) * -1);
+      }
+    }
+
+    [data-reveal] > * {
+      animation: reveal-fade auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+
+    [data-reveal='slide'] > * {
+      animation-name: reveal-slide;
+    }
+
+    [data-parallax] {
+      view-timeline: --section;
+    }
+
+    [data-parallax] > h2 {
+      animation: parallax-drift linear both;
+      animation-timeline: --section;
+    }
+  }
+}

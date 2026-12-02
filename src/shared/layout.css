@@ -1,0 +1,35 @@
+body {
+  overflow-x: clip;
+}
+
+main {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-m);
+  inline-size: min(100% - 2 * var(--space-s), var(--measure));
+  margin-inline: auto;
+  padding-block: var(--space-l);
+}
+
+main > section {
+  display: grid;
+  gap: var(--space-s);
+  min-block-size: 60vh;
+  align-content: center;
+  padding-block: var(--space-m);
+  overflow-x: clip;
+}
+
+main > section > :is(h3, h4) {
+  margin-block-start: var(--space-s);
+}
+
+ul,
+ol {
+  padding-inline-start: 1.25em;
+}
+
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}

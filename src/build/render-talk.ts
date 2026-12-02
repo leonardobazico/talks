@@ -8,6 +8,7 @@ import { createCssVariablesTheme } from 'shiki'
 import { unified } from 'unified'
 
 import { TalkError } from './directive'
+import { rehypeScrollableTables } from './rehype-scrollable-tables'
 import { remarkSections } from './remark-sections'
 
 interface TalkFrontmatter {
@@ -36,7 +37,8 @@ export async function renderTalk(markdown: string, file: string): Promise<Render
     .use(remarkGfm)
     .use(remarkSections, { file, lineOffset })
     .use(remarkRehype)
-    .use(rehypeShiki, { theme: codeTheme })
+    .use(rehypeScrollableTables)
+    .use(rehypeShiki, { theme: codeTheme, addLanguageClass: true })
     .use(rehypeStringify)
     .process(content)
 

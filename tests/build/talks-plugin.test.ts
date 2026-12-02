@@ -57,6 +57,13 @@ test('index escapes talk metadata', () => {
   expect(readOutput('index.html')).toContain('Bare &amp; &quot;quoted&quot; &lt;fixture&gt;')
 })
 
+test('pages declare the cascade layer order before any stylesheet', () => {
+  const page = readOutput('talks/full/index.html')
+  const layerOrder = page.search(/<style>@layer reset, ?tokens, ?base, ?layout, ?motion, ?talk;<\/style>/)
+  expect(layerOrder).toBeGreaterThan(-1)
+  expect(layerOrder).toBeLessThan(page.indexOf('<link rel="stylesheet"'))
+})
+
 test('full talk bundles its script', () => {
   const page = readOutput('talks/full/index.html')
   expect(page).toMatch(/<script type="module"[^>]+src="\/assets\/[^"]+\.js"/)

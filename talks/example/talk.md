@@ -1,0 +1,108 @@
+---
+title: How this repo builds talks
+description: A tour of the presentations repository, written as a talk built by the repository itself.
+---
+
+# How this repo builds talks
+
+Every talk here is a responsive landing page. The text lives in Markdown, the look lives in CSS, and Vite turns both
+into static pages. This page is itself a talk, so it doubles as the reference for how the setup works.
+
+<!-- motion: reveal=slide -->
+
+## Repository layout
+
+- `talks/<slug>/` holds one talk
+  - `talk.md` is the text and frontmatter
+  - `theme.css` restyles the talk (optional)
+  - `main.ts` adds behavior (optional, rarely needed)
+- `src/build/` is the Vite plugin that renders Markdown into pages
+- `src/shared/` is the shared CSS every talk starts from
+- `scripts/lint.sh` is the lint gate
+
+### Adding a talk
+
+Create a folder whose name matches `[a-z0-9-]+`, then write the Markdown:
+
+```sh
+mkdir talks/my-talk
+printf -- '---\ntitle: My talk\ndescription: One sentence about it.\n---\n\n# My talk\n' > talks/my-talk/talk.md
+npm run dev
+```
+
+The index page at `/` picks it up from the frontmatter, and `/talks/my-talk/` serves it.
+
+#### Frontmatter
+
+Both fields are required and must be non-empty YAML strings:
+
+| Field         | Used for                                   |
+| ------------- | ------------------------------------------ |
+| `title`       | The page `<title>` and the index link      |
+| `description` | The meta description and the index summary |
+
+<!-- motion: reveal=fade -->
+
+## Sections and directives
+
+Each `##` heading starts a `<section>`. Content before the first `##` stays outside sections. A section opts into
+motion with one HTML comment above its heading:
+
+```md
+<!-- motion: reveal=fade parallax=0.2 -->
+
+## The section that moves
+```
+
+### Directive vocabulary
+
+- `reveal=fade` or `reveal=slide` animates the section's content as it enters the viewport
+- `parallax=<number>` drifts the heading at that speed while the section scrolls past
+- Anything else fails the build with the file and line
+
+HTML is not allowed anywhere else in talk text. Keep talks plain Markdown.
+
+<!-- motion: parallax=0.3 -->
+
+## Theming a talk
+
+Shared tokens are CSS custom properties on `:root`. A talk's `theme.css` overrides them inside the `talk` cascade
+layer, so it always wins without specificity fights:
+
+```css
+@layer talk {
+  :root {
+    --color-accent: light-dark(#b3261e, #ffb4ab);
+    --font-heading: Georgia, serif;
+  }
+}
+```
+
+The layer order is declared once in `src/shared/index.css`: reset, tokens, base, layout, motion, talk.
+
+## Motion that degrades
+
+Motion is CSS scroll-driven animation only. It runs when the browser supports `animation-timeline: view()` and the
+reader has not asked for reduced motion. Otherwise every section renders in its final, static state.
+
+```ts
+const renderingRule = 'motion is progressive enhancement, never required to read a talk'
+```
+
+Implementation details follow [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), installed as
+an agent skill by `npm run setup-dev`.
+
+## The lint gate
+
+`npm run lint` runs `scripts/lint.sh`:
+
+1. `tsc --noEmit` over the whole project
+1. Prettier on everything except Markdown, which mdformat owns
+1. ESLint, with its report held back until [habit-hooks](https://github.com/habit-hooks/habit-hooks) has coached on
+   the changed files
+
+```sh
+npm run lint && npm test && npm run build # run all three before calling a change done; pre-commit runs them for you on commit
+```
+
+Pre-commit also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.

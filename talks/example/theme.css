@@ -1,0 +1,12 @@
+@layer talk {
+  :root {
+    --color-background: light-dark(#f7f4ee, #101418);
+    --color-surface: light-dark(#ebe5d8, #1b222a);
+    --color-accent: light-dark(#0f6e6a, #7fd8d0);
+    --font-heading: 'Iowan Old Style', Georgia, serif;
+  }
+
+  h1 {
+    color: var(--color-accent);
+  }
+}

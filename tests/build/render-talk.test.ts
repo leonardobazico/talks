@@ -93,3 +93,8 @@ test('reads frontmatter without rendering the body', () => {
     description: 'D',
   })
 })
+
+test('wraps tables in a keyboard-scrollable region', async () => {
+  const { html } = await renderTalk(talk('| a | b |\n| - | - |\n| 1 | 2 |\n'), 'a.md')
+  expect(html).toContain('<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>')
+})

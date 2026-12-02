@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#fbfaf7, #14151a);
+  --color-surface: light-dark(#f1eee6, #1f2129);
+  --color-text: light-dark(#1d1f24, #e9e7e1);
+  --color-muted: light-dark(#5b5f6a, #a3a6ad);
+  --color-accent: light-dark(#2754c5, #8fb0ff);
+  --color-border: light-dark(#d9d4c7, #343744);
+
+  --font-body: system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-body: clamp(1rem, 0.95rem + 0.4cqi, 1.2rem);
+  --text-h4: clamp(1.1rem, 1rem + 0.6cqi, 1.35rem);
+  --text-h3: clamp(1.25rem, 1.1rem + 1cqi, 1.75rem);
+  --text-h2: clamp(1.6rem, 1.2rem + 2.2cqi, 2.75rem);
+  --text-h1: clamp(2.1rem, 1.4rem + 4cqi, 4.5rem);
+  --leading-body: 1.6;
+  --leading-heading: 1.15;
+
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: clamp(1.5rem, 1rem + 2cqi, 2.5rem);
+  --space-l: clamp(3rem, 2rem + 5cqi, 6rem);
+
+  --measure: 70ch;
+  --radius: 0.5rem;
+
+  --motion-distance: 2rem;
+  --parallax-range: 30vh;
+
+  --shiki-foreground: var(--color-text);
+  --shiki-background: var(--color-surface);
+  --shiki-token-comment: var(--color-muted);
+  --shiki-token-keyword: light-dark(#a8326e, #ff8fc6);
+  --shiki-token-string: light-dark(#2d7a3e, #8fdc9b);
+  --shiki-token-constant: light-dark(#8a5a00, #ffc66d);
+  --shiki-token-function: var(--color-accent);
+  --shiki-token-parameter: var(--color-text);
+  --shiki-token-punctuation: var(--color-muted);
+  --shiki-token-string-expression: light-dark(#2d7a3e, #8fdc9b);
+  --shiki-token-link: var(--color-accent);
+}

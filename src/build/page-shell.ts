@@ -3,6 +3,8 @@ import type { RenderedTalk } from './render-talk'
 
 export const SHARED_STYLESHEET = '/src/shared/index.css'
 
+const LAYER_ORDER = '<style>@layer reset, tokens, base, layout, motion, talk;</style>'
+
 export function renderPage(talk: RenderedTalk, source: TalkSource): string {
   const head = [
     stylesheet(SHARED_STYLESHEET),
@@ -20,6 +22,7 @@ export function renderDocument(meta: { title: string; description: string }, hea
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(meta.title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}">
+    ${LAYER_ORDER}
     ${head}
   </head>
   <body>
