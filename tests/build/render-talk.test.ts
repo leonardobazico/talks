@@ -53,3 +53,36 @@ test('renders gfm tables', async () => {
   const { html } = await renderTalk(talk('| a | b |\n| - | - |\n| 1 | 2 |\n'), 'a.md')
   expect(html).toContain('<table>')
 })
+
+test('applies a directive only to the section that follows it', async () => {
+  const { html } = await renderTalk(talk('## One\n\n<!-- motion: reveal=slide -->\n\n## Two\n\n## Three\n'), 'a.md')
+  expect(html).toMatch(/<section><h2[^>]*>One[^]*<section data-reveal="slide"><h2[^>]*>Two[^]*<section><h2[^>]*>Three/)
+})
+
+test('fails when a directive is followed by an h3', async () => {
+  await expect(renderTalk(talk('<!-- motion: reveal=fade -->\n\n### Sub\n'), 'a.md')).rejects.toThrow(
+    /^a\.md:6 .*## heading/,
+  )
+})
+
+test('fails on a plain html comment', async () => {
+  await expect(renderTalk(talk('<!-- note -->\n\n## One\n'), 'a.md')).rejects.toThrow(/^a\.md:6 .*HTML/)
+})
+
+test('reports the line of a bad directive deep in the file', async () => {
+  const markdown =
+    '---\ntitle: T\ndescription: D\nauthor: A\n---\n\n## One\n\ntext\n\n<!-- motion: spin=1 -->\n\n## Two\n'
+  await expect(renderTalk(markdown, 'a.md')).rejects.toThrow(/^a\.md:11 .*spin/)
+})
+
+test('fails when frontmatter title is blank', async () => {
+  await expect(renderTalk('---\ntitle: "  "\ndescription: D\n---\n', 'a.md')).rejects.toThrow(/^a\.md .*title/)
+})
+
+test('rejects non-yaml frontmatter instead of evaluating it', async () => {
+  await expect(renderTalk('---js\n{ title: "T", description: "D" }\n---\n', 'a.md')).rejects.toThrow(/^a\.md .*YAML/)
+})
+
+test('reports malformed yaml frontmatter with the file', async () => {
+  await expect(renderTalk('---\ntitle: [unclosed\n---\n', 'a.md')).rejects.toThrow(/^a\.md .*frontmatter/)
+})

@@ -24,3 +24,15 @@ test('rejects an unknown reveal value', () => {
 test('rejects non-numeric parallax', () => {
   expect(() => parseDirective('<!-- motion: parallax=fast -->', 'a.md:3')).toThrow(TalkError)
 })
+
+test('rejects a value with an extra equals sign', () => {
+  expect(() => parseDirective('<!-- motion: reveal=fade=extra -->', 'a.md:3')).toThrow(/^a\.md:3 .*fade=extra/)
+})
+
+test('rejects an empty directive', () => {
+  expect(() => parseDirective('<!-- motion: -->', 'a.md:3')).toThrow(/^a\.md:3 .*empty/)
+})
+
+test('accepts parallax of zero', () => {
+  expect(parseDirective('<!-- motion: parallax=0 -->', 'a.md:3')).toEqual({ parallax: 0 })
+})

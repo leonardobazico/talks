@@ -23,7 +23,7 @@ export interface RenderedTalk {
 const codeTheme = createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--shiki-' })
 
 export async function renderTalk(markdown: string, file: string): Promise<RenderedTalk> {
-  const { data, content } = matter(markdown)
+  const { data, content } = parseFrontmatter(markdown, file)
   const frontmatter = validateFrontmatter(data, file)
   const lineOffset = countLines(markdown.slice(0, markdown.length - content.length))
 
@@ -37,6 +37,17 @@ export async function renderTalk(markdown: string, file: string): Promise<Render
     .process(content)
 
   return { frontmatter, html: String(html) }
+}
+
+const NON_YAML_FRONTMATTER = /^---[^\S\n]*\S/
+
+function parseFrontmatter(markdown: string, file: string) {
+  if (NON_YAML_FRONTMATTER.test(markdown)) throw new TalkError(file, 'frontmatter must be YAML')
+  try {
+    return matter(markdown)
+  } catch (error) {
+    throw new TalkError(file, `invalid frontmatter: ${(error as Error).message}`)
+  }
 }
 
 function validateFrontmatter(data: Record<string, unknown>, file: string): TalkFrontmatter {

@@ -29,7 +29,7 @@ export function remarkSections({ file, lineOffset }: SectionsOptions) {
 
 function rejectNestedHtml(tree: Root, locate: (node: Nodes) => string) {
   const visit = (node: Nodes) => {
-    if (node.type === 'html') throw rawHtmlError(node, locate)
+    if (node.type === 'html') throw createRawHtmlError(node, locate)
     if ('children' in node) node.children.forEach(visit)
   }
   tree.children.filter((child) => child.type !== 'html').forEach(visit)
@@ -42,7 +42,7 @@ function groupIntoSections(children: RootContent[], locate: (node: Nodes) => str
 
   children.forEach((node, index) => {
     if (node.type === 'html') {
-      pending = directiveBeforeHeading(node, children[index + 1], locate)
+      pending = parseSectionDirective(node, children[index + 1], locate)
       return
     }
     if (node.type === 'heading' && node.depth === 2) {
@@ -50,27 +50,28 @@ function groupIntoSections(children: RootContent[], locate: (node: Nodes) => str
       pending = undefined
       grouped.push(current)
     }
-    ;(current?.children ?? grouped).push(node)
+    const target = current?.children ?? grouped
+    target.push(node)
   })
   return grouped
 }
 
-function directiveBeforeHeading(
+function parseSectionDirective(
   node: Html,
   next: RootContent | undefined,
   locate: (node: Nodes) => string,
 ): SectionDirective {
   const directive = parseDirective(node.value, locate(node))
-  if (!directive) throw rawHtmlError(node, locate)
+  if (!directive) throw createRawHtmlError(node, locate)
   if (next?.type === 'heading' && next.depth === 2) return directive
   throw new TalkError(locate(node), 'motion directive must be directly followed by a ## heading')
 }
 
 function createSection(directive: SectionDirective | undefined): Section {
-  return { type: 'section', data: { hName: 'section', hProperties: sectionAttributes(directive) }, children: [] }
+  return { type: 'section', data: { hName: 'section', hProperties: buildSectionAttributes(directive) }, children: [] }
 }
 
-function sectionAttributes(directive: SectionDirective | undefined): Record<string, string> {
+function buildSectionAttributes(directive: SectionDirective | undefined): Record<string, string> {
   const attributes: Record<string, string> = {}
   if (directive?.reveal) attributes['data-reveal'] = directive.reveal
   if (directive?.parallax === undefined) return attributes
@@ -79,6 +80,6 @@ function sectionAttributes(directive: SectionDirective | undefined): Record<stri
   return attributes
 }
 
-function rawHtmlError(node: Nodes, locate: (node: Nodes) => string) {
+function createRawHtmlError(node: Nodes, locate: (node: Nodes) => string) {
   return new TalkError(locate(node), 'raw HTML is not allowed in talk text; use Markdown or a motion directive')
 }

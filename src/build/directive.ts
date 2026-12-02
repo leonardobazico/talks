@@ -21,14 +21,21 @@ export function parseDirective(comment: string, location: string): SectionDirect
   if (!match) return undefined
 
   const pairs = (match[1] ?? '').trim().split(/\s+/).filter(Boolean)
+  if (pairs.length === 0) throw new TalkError(location, 'empty motion directive; set reveal or parallax')
   return pairs.reduce<SectionDirective>((directive, pair) => applyPair(directive, pair, location), {})
 }
 
 function applyPair(directive: SectionDirective, pair: string, location: string): SectionDirective {
-  const [key, value = ''] = pair.split('=', 2)
+  const [key, value] = splitPair(pair)
   if (key === 'reveal') return { ...directive, reveal: parseReveal(value, location) }
   if (key === 'parallax') return { ...directive, parallax: parseParallax(value, location) }
   throw new TalkError(location, `unknown motion directive key "${key}"; expected reveal or parallax`)
+}
+
+function splitPair(pair: string): [string, string] {
+  const separator = pair.indexOf('=')
+  if (separator === -1) return [pair, '']
+  return [pair.slice(0, separator), pair.slice(separator + 1)]
 }
 
 function parseReveal(value: string, location: string): RevealStyle {
