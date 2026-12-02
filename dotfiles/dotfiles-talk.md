@@ -11,35 +11,35 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 
 ## 2. The Unix philosophy
 
-- Unix and its standards (POSIX) follow a minimalist design that has proven efficient over time
-- Programs do one job, and do it well (modularity)
-- Interfaces are text: transparent and interoperable
-- Everything is a file or a data stream: processes, devices, config
+- Unix and its standards follow a minimalist design that has proven efficient over time
+  - Programs do one job, and do it well (modularity)
+  - Interfaces are text: transparent and interoperable
+  - Everything is a file or a data stream: processes, devices, **config**
 - Bridge to the talk: your environment is text files, so `git`, `diff`, `grep` and `ln` work on it
-- Speaker note: Doug McIlroy (Bell Labs) summarized the philosophy
 
 ## 3. What a dotfile is
 
 - Plain-text config, hidden because the name starts with `.`
-- Origin: `.` and `..` appeared in `ls` output, so Ken Thompson or Dennis Ritchie added a test that skipped them. It skipped every name starting with a dot, and hidden files were born by accident.
-- Rob Pike: Bell Labs Unix veteran, co-creator of Plan 9, UTF-8 and Go. He told this story in "A lesson in shortcuts".
-- XDG: freedesktop.org spec that defines where apps keep config, data and cache (`~/.config`, `~/.local/share`, `~/.cache`) instead of cluttering `$HOME`
+- [Origin](https://blog.cani.ne.jp/garden/a-history-of-the-ls-command.html): ls would list `.` and `..` in every single directory, clogging the output. This led to the introduction of the check to skip files starting with a dot, which inadvertently gave rise to "hidden files" (dotfiles) in Unix
+- [Cross-Desktop Group (XDG)](https://www.freedesktop.org/): spec that defines where apps keep config, data and cache (`~/.config`, `~/.local/share`, `~/.cache`) instead of cluttering `$HOME`
 
-## 4. bash vs zsh vs fish
+## 4. Command line tools: zsh vs bash vs fish
 
-- POSIX: IEEE standard for the shell, utilities and system APIs, so scripts run on any compliant Unix. macOS is a certified UNIX.
-- bash: everywhere. macOS still ships 3.2 because of GPLv3 licensing.
-- zsh: macOS default since Catalina (2019), mostly bash compatible
-- fish: friendliest out of the box, not POSIX
-- Rule of thumb: write scripts in `sh`/`bash`, use whatever you like interactively
+- Portable Operating System Interface (POSIX): Unix standard written by IEEE for the shell, utilities and system APIs, so scripts run on any compliant Unix. macOS is a certified UNIX.
+- bash: POSIX-compatible, but not POSIX-only
+  - implements the POSIX shell specification but adds substantial extensions beyond it
+- zsh: POSIX-compatible, interactively richer
+  - its real distinguishing strength is interactive use - more powerful globbing patterns, superior tab completion, and highly customizable prompts
+- fish: [TBD]
+  - [TBD]
 
 ## 5. Startup files on macOS
 
 - zsh load order: `.zshenv` → `.zprofile` → `.zshrc` → `.zlogin` → `.zlogout`
+  - [TBD: what each file is meant for;]
 - Every new Terminal or iTerm tab is a login shell, so `.zprofile` runs every time
-- `/etc/zprofile` runs `path_helper`, which reorders PATH. Put PATH and `brew shellenv` in `.zprofile`, not `.zshenv`.
-- bash on macOS: `.bash_profile` is what runs, so source `.bashrc` from it
-- One line on Linux: terminal emulators there usually open non-login shells
+- `/etc/zprofile` runs `path_helper`, which reorders PATH. [TBD: What reordering PATH means here?]
+  - Put PATH and `brew shellenv` in `.zprofile`, not `.zshenv`.
 - Demo: `echo` in each file, open a new tab, watch the order
 
 ## 6. History
@@ -47,8 +47,7 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 - `HISTFILE`, `HISTSIZE` (memory) vs `SAVEHIST` (disk)
 - `setopt SHARE_HISTORY INC_APPEND_HISTORY HIST_IGNORE_DUPS`
 - `HIST_IGNORE_SPACE`: a leading space keeps a command (and its secrets) out of history
-- macOS surprise: Terminal keeps per-tab history in `~/.zsh_sessions`
-- Upgrades: Ctrl-R, `fzf`, `atuin`
+- Upgrades: Ctrl-R, `fzf`
 
 ## 7. Other dotfiles
 
@@ -61,9 +60,9 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 
 ```
 ~/code/
-  personal/
-  clients/acme/
-  clients/globex/
+  my-personal-project/
+  <CLIENT FAKE NAME>/
+  tw/
 ```
 
 `~/.gitconfig`:
@@ -72,11 +71,19 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 [user]
   name = Your Name
   email = you@personal.dev
-[includeIf "gitdir:~/code/clients/acme/"]
-  path = ~/.config/git/clients/acme.gitconfig
+
+[include]
+	path = ~/.config/git/custom/config
 ```
 
-`~/.config/git/clients/acme.gitconfig`:
+`~/.config/git/custom/config`:
+
+```ini
+[includeIf "gitdir:~/code/<CLIENT FAKE NAME>/"]
+  path = ~/code/<CLIENT FAKE NAME>/.gitconfig
+```
+
+`~/code/<CLIENT FAKE NAME>/.gitconfig`:
 
 ```ini
 [user]
@@ -91,8 +98,10 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 - Verify: `git config --show-origin user.email`
 - Gotcha: `includeIf gitdir` does not apply during `git clone` (repo does not exist yet). For the first clone use an SSH host alias (`Host github-acme` in `~/.ssh/config`) or `GIT_SSH_COMMAND`.
 - Onboarding a client: add folder, include file, key
-- Rolling off: delete those three. Nothing else changes.
-- Confidentiality: client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
+- Rolling off: delete client folder and ssh config, everything is gone. Nothing else changes.
+- Confidentiality:
+  1. If you happen to be sharing your screen, you don't need to worry about folder name
+  2. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
 
 ## 9. It's all text
 
@@ -116,19 +125,20 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 
 - Recovery, reproducibility, consistency across machines
 - Learning: reading other engineers' dotfiles is underrated
-- Juniors: understand your own shell. Seniors: less time on setup. Principals: a pattern to standardize team onboarding.
+  1. Understand your own shell
+  2. Less time on your own setup
+  3. A pattern to standardize team onboarding
 
 ## 12. Good practices
 
-- No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, keychain
-- Modular files: `aliases.zsh`, `path.zsh`, `functions.zsh`
-- Comment the why, not the what
+- No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, fnox
+- Comment the why, not the what, if possible extract
 - Idempotent bootstrap script (safe to rerun)
-- Per-client Git identity (slide 8)
-- Measure startup time: `zmodload zsh/zprof`
+- Separate responsability (do not mix your config with clients)
 - Adopt others' ideas one piece at a time, never fork blindly
+  - it's your setup, you should understand it
 
-## 13. Tooling: Stow over plain `ln`
+## 13. Tooling: Stow over plain `ln` [TBD: Simpler title to show one of the techniques]
 
 - `ln -s` is one file at a time, by hand. `stow zsh` links a whole package by mirroring its tree into `$HOME`.
 - Stow refuses to overwrite real files. `ln -sf` overwrites silently.
@@ -140,23 +150,23 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 ## 14. Software as dependencies
 
 - Same idea as `package.json`, applied to your machine
-- `Brewfile`: CLIs (`brew`), GUI apps and browsers (`cask`), App Store (`mas`), fonts
+- `Brewfile`: CLIs (`brew`), GUI apps and browsers (`cask`), App Store (`mas`)
 - `brew bundle dump` to capture, `brew bundle` to install
-- SDKs and runtimes: `mise` or `asdf` with `.tool-versions`
-- Editor extensions: `code --list-extensions`
-- macOS settings: `defaults write` scripts (Dock, key repeat, Finder)
+- SDKs and runtimes: `mise` or `asdf`
+- Even macOS configs (Dock, key repeat, Finder) can be versioned
 
 ## 15. Onboarding a new machine
 
-- `git clone … && ./install.sh`
-- Xcode CLT → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
-- Same repo on servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
-- Demo: bootstrap a fresh macOS VM (Tart or UTM)
+- 1Password (setup ssh agent )
+- `git clone …`
+- Run you install command (`./install.sh` or `make install` or whatever fits your taste)
+- Xcode CommandLineTools → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
+- This concept can enable to have same repo on servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
+- Demo: Overview my setup (`~/dotfiles`)
 
 ## 16. Call to action
 
 - "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
-- Optional: a team starter template repo
 
 ---
 
