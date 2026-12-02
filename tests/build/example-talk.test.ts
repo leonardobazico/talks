@@ -15,6 +15,12 @@ beforeAll(async () => {
 
 afterAll(() => rmSync(outDir, { recursive: true, force: true }))
 
+const stripTags = (html: string) =>
+  html
+    .split('<')
+    .map((part, index) => (index === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
+
 test('example covers every heading level', () => {
   for (const tag of ['<h1', '<h2', '<h3', '<h4']) expect(page).toContain(tag)
 })
@@ -38,8 +44,10 @@ test('example has reveal, parallax and plain sections', () => {
 })
 
 test('example has a code line longer than 120 characters', () => {
-  const codeLines = [...page.matchAll(/<pre class="shiki[^]*?<\/pre>/g)].flatMap(([block]) =>
-    block.split('<span class="line">').map((line) => line.replace(/<[^>]+>/g, '')),
-  )
+  const codeBlocks = page
+    .split('<pre class="shiki')
+    .slice(1)
+    .map((chunk) => chunk.slice(0, chunk.indexOf('</pre>')))
+  const codeLines = codeBlocks.flatMap((block) => block.split('<span class="line">').map(stripTags))
   expect(codeLines.some((line) => line.length > 120)).toBe(true)
 })
