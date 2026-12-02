@@ -30,16 +30,24 @@ ______________________________________________________________________
   - implements the POSIX shell specification but adds substantial extensions beyond it
 - zsh: POSIX-compatible, interactively richer
   - its real distinguishing strength is interactive use - more powerful globbing patterns, superior tab completion, and highly customizable prompts
-- fish: [TBD]
-  - [TBD]
+- fish: not POSIX-compatible, built for interactive use
+  - autosuggestions, syntax highlighting, completions out of the box
+  - own scripting syntax, so bash snippets from install docs often fail
+  - zsh + oh-my-zsh: the common way to get the fish experience in zsh
 
 ## 5. Startup files on macOS
 
-- zsh load order: `.zshenv` → `.zprofile` → `.zshrc` → `.zlogin` → `.zlogout`
-  - [TBD: what each file is meant for;]
+- zsh load order: `.zshenv` → `.zprofile` → `.zshrc` → `.zlogin`, then `.zlogout` on exit
+  - `.zshenv`: every zsh, including scripts. Minimal env vars only, no output
+  - `.zprofile`: login shells, before `.zshrc`. PATH, `brew shellenv`
+  - `.zshrc`: interactive shells. Aliases, functions, prompt, completion, options
+  - `.zlogin`: login shells, after `.zshrc`. Rarely needed
+  - `.zlogout`: login shell exit. Cleanup
+  - Each has a system twin in `/etc/` that runs first
 - Every new Terminal or iTerm tab is a login shell, so `.zprofile` runs every time
-- `/etc/zprofile` runs `path_helper`, which reorders PATH. [TBD: What reordering PATH means here?]
-  - Put PATH and `brew shellenv` in `.zprofile`, not `.zshenv`.
+  - login shell: the first shell of a session (new macOS tab, `ssh`). Typing `zsh` inside a shell or running a script is not one
+- `/etc/zprofile` runs `path_helper`, which puts system dirs (`/usr/bin`, `/bin`) first and moves anything already in PATH to the end
+  - Set Homebrew in `.zshenv` and `/usr/bin/git` wins over brew's `git`. Set it in `.zprofile` (runs after) and brew wins.
 - Demo: `echo` in each file, open a new tab, watch the order
 
 ## 6. History
@@ -134,11 +142,11 @@ ______________________________________________________________________
 - No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, fnox
 - Comment the why, not the what, if possible extract
 - Idempotent bootstrap script (safe to rerun)
-- Separate responsability (do not mix your config with clients)
+- Separate responsibility (do not mix your config with clients)
 - Adopt others' ideas one piece at a time, never fork blindly
   - it's your setup, you should understand it
 
-## 13. Tooling: Stow over plain `ln` [TBD: Simpler title to show one of the techniques]
+## 13. Linking files into `$HOME`: Stow
 
 - `ln -s` is one file at a time, by hand. `stow zsh` links a whole package by mirroring its tree into `$HOME`.
 - Stow refuses to overwrite real files. `ln -sf` overwrites silently.
@@ -159,9 +167,9 @@ ______________________________________________________________________
 
 - 1Password (setup ssh agent )
 - `git clone …`
-- Run you install command (`./install.sh` or `make install` or whatever fits your taste)
+- Run your install command (`./install.sh` or `make install` or whatever fits your taste)
 - Xcode CommandLineTools → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
-- This concept can enable to have same repo on servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
+- The same repo can set up servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
 - Demo: Overview my setup (`~/dotfiles`)
 
 ## 16. Call to action
