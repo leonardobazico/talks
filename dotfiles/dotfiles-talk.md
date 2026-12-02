@@ -2,7 +2,7 @@
 
 Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based development.
 
----
+______________________________________________________________________
 
 ## 1. Hook
 
@@ -101,7 +101,7 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 - Rolling off: delete client folder and ssh config, everything is gone. Nothing else changes.
 - Confidentiality:
   1. If you happen to be sharing your screen, you don't need to worry about folder name
-  2. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
+  1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
 
 ## 9. It's all text
 
@@ -126,8 +126,8 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 - Recovery, reproducibility, consistency across machines
 - Learning: reading other engineers' dotfiles is underrated
   1. Understand your own shell
-  2. Less time on your own setup
-  3. A pattern to standardize team onboarding
+  1. Less time on your own setup
+  1. A pattern to standardize team onboarding
 
 ## 12. Good practices
 
@@ -168,7 +168,7 @@ Audience: software engineers, junior to principal, macOS users, consultants work
 
 - "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
 
----
+______________________________________________________________________
 
 ## 17. The same idea for coding agents (opencode)
 
