@@ -57,7 +57,7 @@ motion with one HTML comment above its heading:
 ### Directive vocabulary
 
 - `reveal=fade` or `reveal=slide` animates the section's content as it enters the viewport
-- `parallax=<number>` drifts the heading at that speed while the section scrolls past
+- `parallax=<number>` from 0 to 1 drifts the heading upward at that speed while the section scrolls past
 - Anything else fails the build with the file and line
 
 HTML is not allowed anywhere else in talk text. Keep talks plain Markdown.
@@ -78,7 +78,8 @@ layer, so it always wins without specificity fights:
 }
 ```
 
-The layer order is declared once in `src/shared/index.css`: reset, tokens, base, layout, motion, talk.
+The layer order is reset, tokens, base, layout, motion, talk. The page shell declares it inline before any
+stylesheet, so bundling order cannot change it.
 
 ## Motion that degrades
 

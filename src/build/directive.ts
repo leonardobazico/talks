@@ -46,6 +46,9 @@ function parseReveal(value: string, location: string): RevealStyle {
 
 function parseParallax(value: string, location: string): number {
   const speed = Number(value)
-  if (value !== '' && Number.isFinite(speed)) return speed
-  throw new TalkError(location, `parallax must be a number, got "${value}"`)
+  if (value === '' || !Number.isFinite(speed)) {
+    throw new TalkError(location, `parallax must be a number, got "${value}"`)
+  }
+  if (speed < 0 || speed > 1) throw new TalkError(location, `parallax must be between 0 and 1, got ${speed}`)
+  return speed
 }

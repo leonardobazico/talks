@@ -37,6 +37,7 @@ test('index lists talks by title with links', () => {
 test('page has title, description, and rendered markdown', () => {
   const page = readOutput('talks/full/index.html')
   expect(page).toContain('<title>Full fixture</title>')
+  expect(page).toContain('<meta name="color-scheme" content="light dark">')
   expect(page).toContain('<meta name="description" content="A fixture talk with a theme and a script.">')
   expect(page).toContain('<section data-reveal="fade">')
 })

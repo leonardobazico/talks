@@ -38,6 +38,8 @@ test('example has reveal, parallax and plain sections', () => {
 })
 
 test('example has a code line longer than 120 characters', () => {
-  const source = readFileSync('talks/example/talk.md', 'utf8')
-  expect(source.split('\n').some((line) => line.length > 120 && !line.startsWith('#'))).toBe(true)
+  const codeLines = [...page.matchAll(/<pre class="shiki[^]*?<\/pre>/g)].flatMap(([block]) =>
+    block.split('<span class="line">').map((line) => line.replace(/<[^>]+>/g, '')),
+  )
+  expect(codeLines.some((line) => line.length > 120)).toBe(true)
 })

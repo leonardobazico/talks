@@ -3,8 +3,8 @@ body {
 }
 
 main {
-  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-m);
   inline-size: min(100% - 2 * var(--space-s), var(--measure));
   margin-inline: auto;
@@ -13,11 +13,11 @@ main {
 
 main > section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-s);
   min-block-size: 60vh;
   align-content: center;
   padding-block: var(--space-m);
-  overflow-x: clip;
 }
 
 main > section > :is(h3, h4) {

@@ -12,24 +12,24 @@
   --font-heading: var(--font-body);
   --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --text-body: clamp(1rem, 0.95rem + 0.4cqi, 1.2rem);
-  --text-h4: clamp(1.1rem, 1rem + 0.6cqi, 1.35rem);
-  --text-h3: clamp(1.25rem, 1.1rem + 1cqi, 1.75rem);
-  --text-h2: clamp(1.6rem, 1.2rem + 2.2cqi, 2.75rem);
-  --text-h1: clamp(2.1rem, 1.4rem + 4cqi, 4.5rem);
+  --text-body: clamp(1rem, 0.95rem + 0.4vi, 1.2rem);
+  --text-h4: clamp(1.1rem, 1rem + 0.6vi, 1.35rem);
+  --text-h3: clamp(1.25rem, 1.1rem + 1vi, 1.75rem);
+  --text-h2: clamp(1.6rem, 1.2rem + 2.2vi, 2.75rem);
+  --text-h1: clamp(2.1rem, 1.4rem + 4vi, 4.5rem);
   --leading-body: 1.6;
   --leading-heading: 1.15;
 
   --space-xs: 0.5rem;
   --space-s: 1rem;
-  --space-m: clamp(1.5rem, 1rem + 2cqi, 2.5rem);
-  --space-l: clamp(3rem, 2rem + 5cqi, 6rem);
+  --space-m: clamp(1.5rem, 1rem + 2vi, 2.5rem);
+  --space-l: clamp(3rem, 2rem + 5vi, 6rem);
 
   --measure: 70ch;
   --radius: 0.5rem;
 
   --motion-distance: 2rem;
-  --parallax-range: 30vh;
+  --parallax-range: 20vh;
 
   --shiki-foreground: var(--color-text);
   --shiki-background: var(--color-surface);

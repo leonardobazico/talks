@@ -14,10 +14,6 @@
     }
 
     @keyframes parallax-drift {
-      from {
-        translate: 0 calc(var(--parallax-speed, 0) * var(--parallax-range));
-      }
-
       to {
         translate: 0 calc(var(--parallax-speed, 0) * var(--parallax-range) * -1);
       }
@@ -26,11 +22,15 @@
     [data-reveal] > * {
       animation: reveal-fade auto linear backwards;
       animation-timeline: view();
-      animation-range: entry 10% entry 90%;
+      animation-range: entry 0% cover 25%;
     }
 
     [data-reveal='slide'] > * {
       animation-name: reveal-slide;
+    }
+
+    [data-reveal] > :focus-within {
+      animation: none;
     }
 
     [data-parallax] {
@@ -40,6 +40,16 @@
     [data-parallax] > h2 {
       animation: parallax-drift linear both;
       animation-timeline: --section;
+    }
+
+    [data-reveal][data-parallax] > h2 {
+      animation:
+        reveal-fade auto linear backwards,
+        parallax-drift linear both;
+      animation-timeline: view(), --section;
+      animation-range:
+        entry 0% cover 25%,
+        normal;
     }
   }
 }

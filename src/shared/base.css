@@ -48,6 +48,7 @@ code {
 
 pre {
   padding: var(--space-s);
+  background: var(--color-surface);
   border-radius: var(--radius);
   overflow-x: auto;
   line-height: 1.5;
@@ -72,6 +73,9 @@ td {
   padding: var(--space-xs) var(--space-s);
   border-block-end: 1px solid var(--color-border);
   text-align: start;
+}
+
+th {
   white-space: nowrap;
 }
 

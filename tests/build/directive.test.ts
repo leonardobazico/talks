@@ -36,3 +36,8 @@ test('rejects an empty directive', () => {
 test('accepts parallax of zero', () => {
   expect(parseDirective('<!-- motion: parallax=0 -->', 'a.md:3')).toEqual({ parallax: 0 })
 })
+
+test('rejects parallax outside 0 to 1', () => {
+  expect(() => parseDirective('<!-- motion: parallax=1.5 -->', 'a.md:3')).toThrow(/^a\.md:3 .*between 0 and 1/)
+  expect(() => parseDirective('<!-- motion: parallax=-0.2 -->', 'a.md:3')).toThrow(/^a\.md:3 .*between 0 and 1/)
+})
