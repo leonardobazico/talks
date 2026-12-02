@@ -1,0 +1,55 @@
+import { expect, test } from 'vitest'
+
+import { renderTalk } from '../../src/build/render-talk'
+
+const talk = (body: string) => `---\ntitle: T\ndescription: D\n---\n\n${body}`
+
+test('returns frontmatter', async () => {
+  expect((await renderTalk(talk('# T'), 'a.md')).frontmatter).toEqual({ title: 'T', description: 'D' })
+})
+
+test('wraps each h2 and its content in a section, deeper headings inside', async () => {
+  const { html } = await renderTalk(talk('## One\n\ntext\n\n### Sub\n\n## Two\n'), 'a.md')
+  expect(html).toMatch(
+    /<section><h2[^>]*>One<\/h2>\s*<p>text<\/p>\s*<h3[^>]*>Sub<\/h3>\s*<\/section>\s*<section><h2[^>]*>Two/,
+  )
+})
+
+test('keeps content before the first h2 outside sections', async () => {
+  const { html } = await renderTalk(talk('# T\n\nintro\n\n## One\n'), 'a.md')
+  expect(html).toMatch(/^<h1[^>]*>T<\/h1>\s*<p>intro<\/p>\s*<section>/)
+})
+
+test('applies a directive separated by a blank line to the next section', async () => {
+  const { html } = await renderTalk(talk('<!-- motion: reveal=fade parallax=0.2 -->\n\n## One\n'), 'a.md')
+  expect(html).toContain('<section data-reveal="fade" data-parallax="0.2" style="--parallax-speed: 0.2">')
+  expect(html).not.toContain('<!--')
+})
+
+test('fails when a directive is not followed by an h2', async () => {
+  await expect(renderTalk(talk('<!-- motion: reveal=fade -->\n\ntext\n'), 'a.md')).rejects.toThrow(/^a\.md:6 /)
+})
+
+test('fails on raw html in talk text', async () => {
+  await expect(renderTalk(talk('<div>x</div>\n'), 'a.md')).rejects.toThrow(/^a\.md:6 .*HTML/)
+})
+
+test('fails on inline html in talk text', async () => {
+  await expect(renderTalk(talk('some <b>bold</b> text\n'), 'a.md')).rejects.toThrow(/^a\.md:6 .*HTML/)
+})
+
+test('fails when frontmatter lacks description', async () => {
+  await expect(renderTalk('---\ntitle: T\n---\n\n# T', 'a.md')).rejects.toThrow(/^a\.md .*description/)
+})
+
+test('highlights code at build time without scripts', async () => {
+  const { html } = await renderTalk(talk('```ts\nconst a = 1\n```\n'), 'a.md')
+  expect(html).toContain('class="shiki')
+  expect(html).toMatch(/style="[^"]*--shiki/)
+  expect(html).not.toContain('<script')
+})
+
+test('renders gfm tables', async () => {
+  const { html } = await renderTalk(talk('| a | b |\n| - | - |\n| 1 | 2 |\n'), 'a.md')
+  expect(html).toContain('<table>')
+})
