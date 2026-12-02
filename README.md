@@ -35,8 +35,8 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 | `npm run lint`     | Typecheck, Prettier, ESLint, habit-hooks coaching on failure |
 | `npm run lint:fix` | Same, with Prettier and ESLint fixes applied                 |
 
-Pre-commit runs lint, test, and build when relevant files change, plus mdformat, gitleaks, and the conventional
-commit check.
+Pre-commit runs lint, test, and build on every commit, plus mdformat, gitleaks, and the conventional commit check.
+`pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.
 
 ## Adding a talk
 

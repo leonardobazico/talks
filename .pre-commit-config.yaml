@@ -49,21 +49,21 @@ repos:
         entry: mise exec -- npm run lint
         language: system
         pass_filenames: false
-        files: (\.(ts|mts|js|mjs|css|html|json)$|^\.habit-hooks/config\.toml$)
+        always_run: true
 
       - id: test
         name: test (vitest)
         entry: mise exec -- npm test
         language: system
         pass_filenames: false
-        files: ^((src|tests|talks)/|vite\.config\.ts$)
+        always_run: true
 
       - id: build
         name: build (vite)
         entry: mise exec -- npm run build
         language: system
         pass_filenames: false
-        files: ^(talks/.*\.(md|css|ts)|src/.*|vite\.config\.ts)$
+        always_run: true
 
       - id: gitleaks-history
         name: gitleaks (full history)
