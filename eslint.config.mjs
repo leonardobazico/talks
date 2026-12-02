@@ -10,7 +10,6 @@ export default defineConfig(
     ignores: ['node_modules/**', 'dist/**', '.superpowers/**', '.agents/**', '.claude/**'],
   },
   eslint.configs.recommended,
-  eslintConfigPrettier,
   sonarjsConfigs.recommended,
   ...tseslintConfigs.recommended,
   ...tseslintConfigs.stylistic,
@@ -44,4 +43,5 @@ export default defineConfig(
       ],
     },
   },
+  eslintConfigPrettier,
 )

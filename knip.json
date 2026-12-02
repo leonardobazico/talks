@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["vite.config.ts", "src/build/**/*.ts", "talks/*/main.ts", "tests/**/*.test.ts"],
-  "project": ["src/**/*.ts", "talks/**/*.ts", "tests/**/*.ts", "vite.config.ts"],
-  "ignoreDependencies": ["jscpd", "prettier", "ts-morph"]
+  "entry": ["src/build/**/*.ts", "talks/*/main.ts", "tests/**/*.test.ts"],
+  "project": ["src/**/*.ts", "talks/**/*.ts", "tests/**/*.ts"],
+  "ignoreDependencies": ["jscpd", "prettier", "ts-morph"],
+  "ignoreBinaries": ["habit-hooks", "pre-commit"]
 }

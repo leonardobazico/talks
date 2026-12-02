@@ -7,7 +7,7 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "setup-dev": "pre-commit install && npm ci && npx modern-web-guidance@latest install",
+    "setup-dev": "pre-commit install && npm ci && npx --yes modern-web-guidance@latest install",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
