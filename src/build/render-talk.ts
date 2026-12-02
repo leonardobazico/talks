@@ -22,6 +22,10 @@ export interface RenderedTalk {
 
 const codeTheme = createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--shiki-' })
 
+export function readTalkFrontmatter(markdown: string, file: string): TalkFrontmatter {
+  return validateFrontmatter(parseFrontmatter(markdown, file).data, file)
+}
+
 export async function renderTalk(markdown: string, file: string): Promise<RenderedTalk> {
   const { data, content } = parseFrontmatter(markdown, file)
   const frontmatter = validateFrontmatter(data, file)

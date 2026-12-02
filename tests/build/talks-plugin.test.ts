@@ -47,6 +47,16 @@ test('bare talk has a stylesheet but no theme or script references', () => {
   expect(page).toMatch(/<link rel="stylesheet"[^>]+\.css">/)
 })
 
+test('full talk bundles its theme into the emitted css', () => {
+  const page = readOutput('talks/full/index.html')
+  const cssHref = /<link rel="stylesheet"[^>]+href="\/(assets\/[^"]+\.css)"/.exec(page)?.[1] ?? ''
+  expect(readOutput(cssHref)).toContain('rebeccapurple')
+})
+
+test('index escapes talk metadata', () => {
+  expect(readOutput('index.html')).toContain('Bare &amp; &quot;quoted&quot; &lt;fixture&gt;')
+})
+
 test('full talk bundles its script', () => {
   const page = readOutput('talks/full/index.html')
   expect(page).toMatch(/<script type="module"[^>]+src="\/assets\/[^"]+\.js"/)
@@ -56,6 +66,11 @@ test('discovers talks sorted by slug', async () => {
   const talks = await discoverTalks('tests/fixtures/talks')
   expect(talks.map((talk) => talk.slug)).toEqual(['bare', 'full'])
   expect(talks[0]).toEqual({ slug: 'bare', markdownPath: 'tests/fixtures/talks/bare/talk.md' })
+})
+
+test('ignores folders without a talk.md', async () => {
+  const talks = await discoverTalks('tests/fixtures')
+  expect(talks).toEqual([])
 })
 
 test('rejects an invalid talk folder name', async () => {

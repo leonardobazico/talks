@@ -1,5 +1,5 @@
 ---
-title: Bare fixture
+title: Bare & "quoted" <fixture>
 description: A fixture talk with only Markdown.
 ---
 

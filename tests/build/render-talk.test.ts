@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { renderTalk } from '../../src/build/render-talk'
+import { readTalkFrontmatter, renderTalk } from '../../src/build/render-talk'
 
 const talk = (body: string) => `---\ntitle: T\ndescription: D\n---\n\n${body}`
 
@@ -85,4 +85,11 @@ test('rejects non-yaml frontmatter instead of evaluating it', async () => {
 
 test('reports malformed yaml frontmatter with the file', async () => {
   await expect(renderTalk('---\ntitle: [unclosed\n---\n', 'a.md')).rejects.toThrow(/^a\.md .*frontmatter/)
+})
+
+test('reads frontmatter without rendering the body', () => {
+  expect(readTalkFrontmatter(talk('<!-- motion: spin=1 -->\n\n## One\n'), 'a.md')).toEqual({
+    title: 'T',
+    description: 'D',
+  })
 })
