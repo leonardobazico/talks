@@ -1,0 +1,8 @@
+*.md
+dist/
+docs/superpowers/
+package-lock.json
+.superpowers/
+.agents/
+.claude/
+skills-lock.json
