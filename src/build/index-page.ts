@@ -1,0 +1,25 @@
+import { escapeHtml, renderDocument, SHARED_STYLESHEET, stylesheet } from './page-shell'
+
+export interface TalkSummary {
+  slug: string
+  title: string
+  description: string
+}
+
+export function renderIndex(talks: TalkSummary[]): string {
+  const items = talks.map(
+    (talk) =>
+      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)}</a><p>${escapeHtml(talk.description)}</p></li>`,
+  )
+  const body = `<main>
+      <h1>Talks</h1>
+      <ul>
+        ${items.join('\n        ')}
+      </ul>
+    </main>`
+  return renderDocument(
+    { title: 'Talks', description: 'Talks built from Markdown.' },
+    stylesheet(SHARED_STYLESHEET),
+    body,
+  )
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/build/**/*.ts", "talks/*/main.ts", "tests/**/*.test.ts"],
+  "entry": ["talks/*/main.ts", "tests/**/*.test.ts", "tests/fixtures/talks/*/main.ts"],
   "project": ["src/**/*.ts", "talks/**/*.ts", "tests/**/*.ts"],
   "ignoreDependencies": ["jscpd", "prettier", "ts-morph"],
   "ignoreBinaries": ["habit-hooks", "pre-commit"]

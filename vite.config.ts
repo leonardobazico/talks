@@ -1,3 +1,7 @@
 import { defineConfig } from 'vite'
 
-export default defineConfig({})
+import { talksPlugin } from './src/build/talks-plugin'
+
+export default defineConfig({
+  plugins: [talksPlugin()],
+})

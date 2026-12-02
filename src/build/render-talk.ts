@@ -10,7 +10,7 @@ import { unified } from 'unified'
 import { TalkError } from './directive'
 import { remarkSections } from './remark-sections'
 
-export interface TalkFrontmatter {
+interface TalkFrontmatter {
   title: string
   description: string
 }

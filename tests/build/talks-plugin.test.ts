@@ -1,0 +1,67 @@
+import { build } from 'vite'
+import { afterAll, beforeAll, expect, test } from 'vitest'
+
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { TalkError } from '../../src/build/directive'
+import { discoverTalks } from '../../src/build/discover-talks'
+import { talksPlugin } from '../../src/build/talks-plugin'
+
+const outDir = mkdtempSync(join(tmpdir(), 'talks-plugin-'))
+const readOutput = (path: string) => readFileSync(join(outDir, path), 'utf8')
+
+beforeAll(async () => {
+  await build({
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [talksPlugin({ talksDir: 'tests/fixtures/talks' })],
+    build: { outDir, emptyOutDir: true },
+  })
+}, 60_000)
+
+afterAll(() => rmSync(outDir, { recursive: true, force: true }))
+
+test('emits a page per talk', () => {
+  expect(existsSync(join(outDir, 'talks/full/index.html'))).toBe(true)
+  expect(existsSync(join(outDir, 'talks/bare/index.html'))).toBe(true)
+})
+
+test('index lists talks by title with links', () => {
+  const index = readOutput('index.html')
+  expect(index).toContain('href="/talks/bare/"')
+  expect(index).toContain('Full fixture')
+})
+
+test('page has title, description, and rendered markdown', () => {
+  const page = readOutput('talks/full/index.html')
+  expect(page).toContain('<title>Full fixture</title>')
+  expect(page).toContain('<meta name="description" content="A fixture talk with a theme and a script.">')
+  expect(page).toContain('<section data-reveal="fade">')
+})
+
+test('bare talk has a stylesheet but no theme or script references', () => {
+  const page = readOutput('talks/bare/index.html')
+  expect(page).not.toMatch(/theme|<script/)
+  expect(page).toMatch(/<link rel="stylesheet"[^>]+\.css">/)
+})
+
+test('full talk bundles its script', () => {
+  const page = readOutput('talks/full/index.html')
+  expect(page).toMatch(/<script type="module"[^>]+src="\/assets\/[^"]+\.js"/)
+})
+
+test('discovers talks sorted by slug', async () => {
+  const talks = await discoverTalks('tests/fixtures/talks')
+  expect(talks.map((talk) => talk.slug)).toEqual(['bare', 'full'])
+  expect(talks[0]).toEqual({ slug: 'bare', markdownPath: 'tests/fixtures/talks/bare/talk.md' })
+})
+
+test('rejects an invalid talk folder name', async () => {
+  await expect(discoverTalks('tests/fixtures/bad-talks')).rejects.toThrow(TalkError)
+})
+
+test('finds no talks when the talks folder does not exist yet', async () => {
+  await expect(discoverTalks('tests/fixtures/missing')).resolves.toEqual([])
+})

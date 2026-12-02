@@ -1,0 +1,38 @@
+import type { TalkSource } from './discover-talks'
+import type { RenderedTalk } from './render-talk'
+
+export const SHARED_STYLESHEET = '/src/shared/index.css'
+
+export function renderPage(talk: RenderedTalk, source: TalkSource): string {
+  const head = [
+    stylesheet(SHARED_STYLESHEET),
+    source.themePath ? stylesheet(`/${source.themePath}`) : '',
+    source.scriptPath ? `<script type="module" src="/${source.scriptPath}"></script>` : '',
+  ]
+  return renderDocument(talk.frontmatter, head.filter(Boolean).join('\n    '), `<main>${talk.html}</main>`)
+}
+
+export function renderDocument(meta: { title: string; description: string }, head: string, body: string): string {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escapeHtml(meta.title)}</title>
+    <meta name="description" content="${escapeHtml(meta.description)}">
+    ${head}
+  </head>
+  <body>
+    ${body}
+  </body>
+</html>
+`
+}
+
+export function stylesheet(href: string): string {
+  return `<link rel="stylesheet" href="${href}">`
+}
+
+export function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
