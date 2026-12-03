@@ -1,0 +1,40 @@
+@import url('./palette.css');
+
+:root {
+  color-scheme: light;
+
+  --color-background: var(--term-background);
+  --color-surface: var(--term-background);
+  --color-text: var(--term-foreground);
+  --color-muted: var(--term-text-ansi-7);
+  --color-accent: var(--term-text-link);
+  --color-border: var(--term-ansi-15);
+
+  --font-body: var(--term-font);
+  --font-heading: var(--term-font);
+  --font-code: var(--term-font);
+}
+
+body {
+  background: var(--term-background);
+  color: var(--term-foreground);
+  font-family: var(--term-font);
+}
+
+a {
+  color: var(--term-text-link);
+}
+
+:focus-visible {
+  outline-color: var(--term-text-ansi-4);
+}
+
+::selection {
+  background: var(--term-selection);
+  color: var(--term-selected-text);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

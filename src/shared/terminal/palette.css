@@ -1,0 +1,37 @@
+:root {
+  --term-background: #ffffff;
+  --term-foreground: #403f53;
+  --term-bold: #403f53;
+  --term-cursor: #403f53;
+  --term-cursor-text: #fbfbfb;
+  --term-cursor-guide: #b3ecff;
+  --term-selection: #f2f2f2;
+  --term-selected-text: #403f53;
+  --term-link: #328eee;
+
+  --term-ansi-0: #011627;
+  --term-ansi-1: #d3423e;
+  --term-ansi-2: #2aa298;
+  --term-ansi-3: #daaa01;
+  --term-ansi-4: #4876d6;
+  --term-ansi-5: #403f53;
+  --term-ansi-6: #08916a;
+  --term-ansi-7: #7a8181;
+  --term-ansi-8: #7a8181;
+  --term-ansi-9: #f76e6e;
+  --term-ansi-10: #49d0c5;
+  --term-ansi-11: #dac26b;
+  --term-ansi-12: #5ca7e4;
+  --term-ansi-13: #697098;
+  --term-ansi-14: #00c990;
+  --term-ansi-15: #989fb1;
+
+  --term-text-ansi-2: #00857c;
+  --term-text-ansi-3: #9d6e00;
+  --term-text-ansi-4: #4573d3;
+  --term-text-ansi-6: #008761;
+  --term-text-ansi-7: #717878;
+  --term-text-link: #1277d5;
+
+  --term-font: Monaco, ui-monospace, Menlo, monospace;
+}

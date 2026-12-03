@@ -12,8 +12,9 @@ Each talk is a responsive landing page built by Vite from `talks/<slug>/talk.md`
 
 ## Rules
 
-- No UI framework (React, Vue, Svelte), no site framework (Astro, 11ty), no style library (Tailwind, shadcn/ui,
-  Basecoat, component kits). Plain HTML, CSS, and TypeScript.
+- No UI framework (React, Vue, Svelte), no site framework (Astro, 11ty). Plain HTML, CSS, and TypeScript.
+- Styling: plain CSS preferred. SCSS only where it makes styles DRY. A style library (Tailwind, shadcn/ui, Basecoat,
+  component kits) only with a written justification in the plan naming what plain CSS or SCSS cannot do.
 - Consult the `modern-web-guidance` skill before writing CSS, layout, or motion. Follow its guides instead of
   hand-rolling rule lists that duplicate it.
 - Talk text is plain Markdown. HTML appears only as directive comments (`<!-- motion: ... -->`), and only on sections

@@ -42,6 +42,10 @@ test('page has title, description, and rendered markdown', () => {
   expect(page).toContain('<section id="first" data-reveal="fade">')
 })
 
+test('a talk whose talk.md is a symlink builds from the linked source', () => {
+  expect(readOutput('talks/linked/index.html')).toContain('Linked fixture heading</h1>')
+})
+
 test('bare talk has a stylesheet but no theme or script references', () => {
   const page = readOutput('talks/bare/index.html')
   expect(page).not.toMatch(/theme|<script/)
@@ -90,7 +94,7 @@ test('full talk bundles its script', () => {
 
 test('discovers talks sorted by slug', async () => {
   const talks = await discoverTalks('tests/fixtures/talks')
-  expect(talks.map((talk) => talk.slug)).toEqual(['bare', 'full'])
+  expect(talks.map((talk) => talk.slug)).toEqual(['bare', 'full', 'linked'])
   expect(talks[0]).toEqual({ slug: 'bare', markdownPath: 'tests/fixtures/talks/bare/talk.md' })
 })
 

@@ -32,6 +32,10 @@ npm run dev
 
 The index page at `/` picks it up from the frontmatter, and `/talks/my-talk/` serves it.
 
+A `talk.md` may be a symlink, so several talks can render one source with different themes:
+`ln -s ../../dotfiles/dotfiles-talk.md talks/dotfiles-classic/talk.md`. The dev server watches the link target too,
+so editing or replacing the source reloads every talk that links to it.
+
 #### Frontmatter
 
 Both fields are required and must be non-empty YAML strings:
@@ -84,6 +88,9 @@ layer, so it always wins without specificity fights:
 The fence above names its block with `title="..."` after the language; the build renders it as the block's caption.
 A fence title is the only way to name a code block. GitHub's Markdown view ignores it, so the name shows only in built
 pages.
+
+Styling is plain CSS by preference. SCSS is allowed only where it makes styles DRY, and a style library only with a
+written justification of what plain CSS or SCSS cannot do.
 
 The layer order is reset, tokens, base, layout, motion, talk. The page shell declares it inline before any
 stylesheet, so bundling order cannot change it.

@@ -1,13 +1,13 @@
 import type { Connect, Plugin, ViteDevServer } from 'vite'
 
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 import { discoverTalks, type TalkSource } from './discover-talks'
 import { renderIndex } from './index-page'
 import { renderPage } from './page-shell'
 import { readTalkFrontmatter, renderTalk } from './render-talk'
-import { isTalkPageChange } from './talk-reload'
+import { isTalkPageChange, type WatchEvent } from './talk-reload'
 
 interface TalksPluginOptions {
   talksDir?: string
@@ -49,12 +49,24 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
       const url = pageIds.get(id)
       return url === undefined ? undefined : renderUrl(url)
     },
-    configureServer(server) {
+    async configureServer(server) {
       const talksRoot = join(root, talksDir)
+      let sourceFiles = new Set<string>()
+      const refreshSourceFiles = async () => {
+        sourceFiles = await resolveSourceFiles(talksDir, root)
+        server.watcher.add([...sourceFiles])
+      }
+      const isReloadNeeded = async (event: WatchEvent, file: string) => {
+        const paths = [file, await resolveRealPath(file)]
+        return paths.some((path) => isTalkPageChange(event, path, talksRoot, sourceFiles))
+      }
+      await refreshSourceFiles()
       server.watcher.add(talksRoot)
-      server.watcher.on('all', (event, file) => {
+      server.watcher.on('all', async (event, file) => {
         if (event !== 'add' && event !== 'change' && event !== 'unlink') return
-        if (isTalkPageChange(event, file, talksRoot)) server.ws.send({ type: 'full-reload' })
+        if (event === 'add') await refreshSourceFiles()
+        if (await isReloadNeeded(event, file)) server.ws.send({ type: 'full-reload' })
+        if (event === 'unlink') await refreshSourceFiles()
       })
       server.middlewares.use(servePages(server, renderUrl))
     },
@@ -100,4 +112,14 @@ async function renderTalkPage(source: TalkSource, root: string): Promise<string>
 
 function readSource(source: TalkSource, root: string): Promise<string> {
   return readFile(join(root, source.markdownPath), 'utf8')
+}
+
+async function resolveSourceFiles(talksDir: string, root: string): Promise<Set<string>> {
+  const talks = await discoverTalks(talksDir, root).catch(() => [])
+  const realPaths = await Promise.all(talks.map((talk) => realpath(join(root, talk.markdownPath)).catch(() => '')))
+  return new Set(realPaths.filter((path) => path !== ''))
+}
+
+function resolveRealPath(file: string): Promise<string> {
+  return realpath(file).catch(() => file)
 }

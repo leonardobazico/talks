@@ -1,3 +1,8 @@
+---
+title: "Dotfiles: your setup as code"
+description: Why and how to keep your macOS setup as code, from zsh startup files to coding-agent skills.
+---
+
 # Dotfiles: your setup as code
 
 - Who has pasted a line into `.zshrc` from some install instructions and never looked at it again?
