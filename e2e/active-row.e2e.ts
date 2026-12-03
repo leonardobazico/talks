@@ -57,6 +57,17 @@ for (const talkPage of TERMINAL_PAGES) {
       await expect(sectionHeading(page, '10-linking-files-into-home-stow')).toBeFocused()
     })
 
+    test('a scroll that interrupts a jump decides the active row and the next jump', async ({ page }) => {
+      await page.keyboard.press('Space')
+      await expect(sectionHeading(page, '1-the-unix-philosophy')).toBeFocused()
+
+      await sectionRow(page, '9-good-practices').evaluate((section) => section.scrollIntoView({ behavior: 'smooth' }))
+
+      await expectOnlyActiveRow(page, '9-good-practices')
+      await page.keyboard.press('Space')
+      await expect(sectionHeading(page, '10-linking-files-into-home-stow')).toBeFocused()
+    })
+
     test('a wheel scroll during a jump hands the active row back to the scroll position', async ({ page }) => {
       await page.mouse.move(100, 100)
 

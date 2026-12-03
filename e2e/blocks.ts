@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test'
 
+import { PAGES } from './pages'
+
+const blocksPage = PAGES.find(({ name }) => name === 'blocks')
+if (!blocksPage) throw new Error('PAGES has no blocks page')
+export const BLOCKS = blocksPage
+
 export const SCENE_SECTION = '7-one-git-identity-per-client'
 
 export const gutterOverlaps = (page: Page) =>
@@ -77,4 +83,14 @@ export const hiddenScenePartCount = (page: Page) =>
       (svgs) =>
         svgs.flatMap((svg) => [...svg.querySelectorAll('*')].filter((part) => getComputedStyle(part).opacity !== '1'))
           .length,
+    )
+
+export const entranceAnimationCount = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluate(
+      (row) =>
+        [...row.querySelectorAll(':scope > .voxel-gutter')]
+          .flatMap((gutter) => gutter.getAnimations({ subtree: true }))
+          .filter(({ id }) => id !== 'voxel-bob').length,
     )

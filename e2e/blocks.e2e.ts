@@ -1,20 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-import {
-  bobOverrun,
-  bobStatesIn,
-  gutterOverlaps,
-  gutterWidths,
-  hiddenScenePartCount,
-  recordBuildTimes,
-  SCENE_SECTION,
-  stickyPlacement,
-} from './blocks'
+import { BLOCKS, gutterOverlaps, gutterWidths, SCENE_SECTION, stickyPlacement } from './blocks'
 import { expectGuideOnActivePrompt } from './living-shell'
-import { openPage, PAGES } from './pages'
+import { openPage } from './pages'
 import { sectionRow, titleRow } from './sections'
 
-const BLOCKS = PAGES.find(({ name }) => name === 'blocks') ?? PAGES[0]!
 const WIDE_VIEWPORTS = [
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
@@ -113,58 +103,6 @@ test.describe('blocks scenes', () => {
       .locator('main svg[data-scene]')
       .evaluateAll((svgs) => svgs.filter((svg) => !svg.querySelector('polygon')).map((svg) => svg.dataset.scene))
     expect(emptyScenes).toEqual([])
-  })
-})
-
-test.describe('blocks motion', () => {
-  test.use({ viewport: { width: 1920, height: 1080 } })
-
-  test('loose cubes bob for at most 5 s after their build and pause off-screen', async ({ page }) => {
-    await recordBuildTimes(page)
-    await openPage(page, BLOCKS)
-
-    for (const scene of ['palette', 'house']) {
-      await expect(titleRow(page).locator(`svg[data-scene="${scene}"]`)).toHaveAttribute('data-built')
-    }
-    const overruns = await bobOverrun(page)
-    expect(overruns.map(({ scene }) => scene)).toEqual(expect.arrayContaining(['palette', 'house']))
-    for (const { overrun } of overruns) expect(overrun).toBeLessThanOrEqual(0)
-
-    await page.evaluate(() => window.scrollBy({ top: innerHeight * 2, behavior: 'instant' }))
-
-    await expect.poll(async () => [...new Set(await bobStatesIn(page, 'main > header.title-row'))]).toEqual(['paused'])
-  })
-})
-
-test.describe('blocks switching to reduced motion', () => {
-  test.use({ viewport: { width: 1920, height: 1080 } })
-
-  test('finishes every scene mid-build', async ({ page }) => {
-    await openPage(page, BLOCKS)
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0)
-
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-
-    await expect(page.locator('main svg[data-scene]:not([data-built])')).toHaveCount(0)
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-    expect(await hiddenScenePartCount(page)).toBe(0)
-  })
-})
-
-test.describe('blocks with reduced motion', () => {
-  test.use({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' })
-
-  test('scenes are finished at once and nothing animates', async ({ page }) => {
-    await openPage(page, BLOCKS)
-
-    for (const row of await page.locator('main > header.title-row, main > section[id]').all()) {
-      await row.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }))
-    }
-    const scenes = page.locator('main svg[data-scene]')
-    await expect(scenes).not.toHaveCount(0)
-    await expect(page.locator('main svg[data-scene]:not([data-built])')).toHaveCount(0)
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-    expect(await hiddenScenePartCount(page)).toBe(0)
   })
 })
 

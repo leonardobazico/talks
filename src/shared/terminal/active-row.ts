@@ -36,6 +36,7 @@ export function holdActiveRow(row: HTMLElement): void {
 }
 
 export function yieldToUserScroll(): void {
+  if (isScrollHeld) scrollTo({ top: scrollY, behavior: 'instant' })
   isScrollHeld = false
   activate(rowAtActivationLine())
 }

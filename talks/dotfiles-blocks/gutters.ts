@@ -26,14 +26,14 @@ const BOB: KeyframeAnimationOptions = {
 const BOB_KEYFRAMES: Keyframe[] = [{ transform: 'none' }, { transform: 'translateY(-7px)' }]
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const rowsInView = new Set<Element>()
 
 export function startVoxelGutters(): void {
   const scenes = rows().flatMap(addGutters)
   if (reducedMotion.matches) return scenes.forEach(markBuilt)
   scenes.forEach(hideScene)
-  const buildObserver = buildRowsOnFirstView()
-  pauseBobsOutOfView()
+  const guttersInView = new Set<Element>()
+  const buildObserver = buildRowsOnFirstView(guttersInView)
+  pauseBobsOutOfView(guttersInView)
   reducedMotion.addEventListener('change', () => {
     if (!reducedMotion.matches) return
     buildObserver.disconnect()
@@ -59,26 +59,26 @@ function addGutter(row: HTMLElement, side: 'left' | 'right', { name, voxels }: S
   return svg
 }
 
-function buildRowsOnFirstView(): IntersectionObserver {
+function buildRowsOnFirstView(guttersInView: ReadonlySet<Element>): IntersectionObserver {
   const observer = new IntersectionObserver((entries) =>
     entries
       .filter(({ isIntersecting }) => isIntersecting)
       .forEach(({ target }) => {
         observer.unobserve(target)
-        buildRow(target)
+        buildRow(target, guttersInView)
       }),
   )
-  rows().forEach((row) => observer.observe(row))
+  document.querySelectorAll('.voxel-gutter-left').forEach((gutter) => observer.observe(gutter))
   return observer
 }
 
-function buildRow(row: Element): void {
-  row
-    .querySelectorAll<SVGSVGElement>(':scope > .voxel-gutter > svg')
-    .forEach((svg, index) => buildScene(svg, index * RIGHT_SCENE_DELAY_MS))
+function buildRow(leftGutter: Element, guttersInView: ReadonlySet<Element>): void {
+  leftGutter.parentElement
+    ?.querySelectorAll<SVGSVGElement>(':scope > .voxel-gutter > svg')
+    .forEach((svg, index) => buildScene(svg, index * RIGHT_SCENE_DELAY_MS, guttersInView))
 }
 
-function buildScene(svg: SVGSVGElement, delay: number): void {
+function buildScene(svg: SVGSVGElement, delay: number, guttersInView: ReadonlySet<Element>): void {
   revealScene(svg)
   const floor = svg.querySelector('.voxel-floor')
   const voxels = [...svg.querySelectorAll('.voxel')]
@@ -91,32 +91,32 @@ function buildScene(svg: SVGSVGElement, delay: number): void {
   Promise.all(animations.map(({ finished }) => finished)).then(
     () => {
       markBuilt(svg)
-      startBobs(svg)
+      startBobs(svg, guttersInView)
     },
     () => undefined,
   )
 }
 
-function startBobs(svg: SVGSVGElement): void {
+function startBobs(svg: SVGSVGElement, guttersInView: ReadonlySet<Element>): void {
   if (reducedMotion.matches) return
-  const row = svg.closest('main > *')
+  const gutter = svg.parentElement
   const bobs = [...svg.querySelectorAll('.voxel-loose')].map((cube) => cube.animate(BOB_KEYFRAMES, BOB))
-  if (document.hidden || !row || !rowsInView.has(row)) bobs.forEach((bob) => bob.pause())
+  if (document.hidden || !gutter || !guttersInView.has(gutter)) bobs.forEach((bob) => bob.pause())
 }
 
-function pauseBobsOutOfView(): void {
+function pauseBobsOutOfView(guttersInView: Set<Element>): void {
   const observer = new IntersectionObserver((entries) =>
     entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) rowsInView.add(target)
-      if (!isIntersecting) rowsInView.delete(target)
+      if (isIntersecting) guttersInView.add(target)
+      if (!isIntersecting) guttersInView.delete(target)
       if (isIntersecting && !document.hidden) bobsIn(target, 'paused').forEach((bob) => bob.play())
       if (!isIntersecting) bobsIn(target, 'running').forEach((bob) => bob.pause())
     }),
   )
-  rows().forEach((row) => observer.observe(row))
+  document.querySelectorAll('.voxel-gutter').forEach((gutter) => observer.observe(gutter))
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return bobsIn(document.documentElement, 'running').forEach((bob) => bob.pause())
-    rowsInView.forEach((row) => bobsIn(row, 'paused').forEach((bob) => bob.play()))
+    guttersInView.forEach((gutter) => bobsIn(gutter, 'paused').forEach((bob) => bob.play()))
   })
 }
 
