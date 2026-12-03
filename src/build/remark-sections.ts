@@ -1,6 +1,7 @@
 import type { Html, Nodes, Parent, Root, RootContent } from 'mdast'
 
 import { parseDirective, TalkError, type SectionDirective } from './directive'
+import { createSlugger } from './slug'
 
 interface Section extends Parent {
   type: 'section'
@@ -37,6 +38,7 @@ function rejectNestedHtml(tree: Root, locate: (node: Nodes) => string) {
 
 function groupIntoSections(children: RootContent[], locate: (node: Nodes) => string): RootContent[] {
   const grouped: RootContent[] = []
+  const slug = createSlugger()
   let pending: SectionDirective | undefined
   let current: Section | undefined
 
@@ -46,7 +48,7 @@ function groupIntoSections(children: RootContent[], locate: (node: Nodes) => str
       return
     }
     if (node.type === 'heading' && node.depth === 2) {
-      current = createSection(pending)
+      current = createSection(slug(extractText(node)), pending)
       pending = undefined
       grouped.push(current)
     }
@@ -67,12 +69,22 @@ function parseSectionDirective(
   throw new TalkError(locate(node), 'motion directive must be directly followed by a ## heading')
 }
 
-function createSection(directive: SectionDirective | undefined): Section {
-  return { type: 'section', data: { hName: 'section', hProperties: buildSectionAttributes(directive) }, children: [] }
+function extractText(node: Nodes): string {
+  if ('value' in node) return node.value
+  if ('children' in node) return node.children.map(extractText).join('')
+  return ''
 }
 
-function buildSectionAttributes(directive: SectionDirective | undefined): Record<string, string> {
-  const attributes: Record<string, string> = {}
+function createSection(id: string, directive: SectionDirective | undefined): Section {
+  return {
+    type: 'section',
+    data: { hName: 'section', hProperties: buildSectionAttributes(id, directive) },
+    children: [],
+  }
+}
+
+function buildSectionAttributes(id: string, directive: SectionDirective | undefined): Record<string, string> {
+  const attributes: Record<string, string> = { id }
   if (directive?.reveal) attributes['data-reveal'] = directive.reveal
   if (directive?.parallax === undefined) return attributes
   attributes['data-parallax'] = String(directive.parallax)

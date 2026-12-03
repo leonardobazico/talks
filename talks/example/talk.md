@@ -45,8 +45,10 @@ Both fields are required and must be non-empty YAML strings:
 
 ## Sections and directives
 
-Each `##` heading starts a `<section>`. Content before the first `##` stays outside sections. A section opts into
-motion with one HTML comment above its heading:
+Each `##` heading starts a `<section>` whose `id` is a slug of the heading text, so this section is
+`#sections-and-directives`. Slugs are unique within the page: a repeated heading gets `-2`, `-3`, and `main` is
+reserved for the skip link that every page opens with. Content before the first `##` stays outside sections. A section
+opts into motion with one HTML comment above its heading:
 
 ```md
 <!-- motion: reveal=fade parallax=0.2 -->

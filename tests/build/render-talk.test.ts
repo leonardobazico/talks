@@ -11,18 +11,23 @@ test('returns frontmatter', async () => {
 test('wraps each h2 and its content in a section, deeper headings inside', async () => {
   const { html } = await renderTalk(talk('## One\n\ntext\n\n### Sub\n\n## Two\n'), 'a.md')
   expect(html).toMatch(
-    /<section><h2[^>]*>One<\/h2>\s*<p>text<\/p>\s*<h3[^>]*>Sub<\/h3>\s*<\/section>\s*<section><h2[^>]*>Two/,
+    /<section id="one"><h2[^>]*>One<\/h2>\s*<p>text<\/p>\s*<h3[^>]*>Sub<\/h3>\s*<\/section>\s*<section id="two"><h2[^>]*>Two/,
   )
+})
+
+test('section id uses inline code text', async () => {
+  const { html } = await renderTalk(talk('## Linking into `$HOME`\n'), 'a.md')
+  expect(html).toContain('<section id="linking-into-home"><h2')
 })
 
 test('keeps content before the first h2 outside sections', async () => {
   const { html } = await renderTalk(talk('# T\n\nintro\n\n## One\n'), 'a.md')
-  expect(html).toMatch(/^<h1[^>]*>T<\/h1>\s*<p>intro<\/p>\s*<section>/)
+  expect(html).toMatch(/^<h1[^>]*>T<\/h1>\s*<p>intro<\/p>\s*<section id="one">/)
 })
 
 test('applies a directive separated by a blank line to the next section', async () => {
   const { html } = await renderTalk(talk('<!-- motion: reveal=fade parallax=0.2 -->\n\n## One\n'), 'a.md')
-  expect(html).toContain('<section data-reveal="fade" data-parallax="0.2" style="--parallax-speed: 0.2">')
+  expect(html).toContain('<section id="one" data-reveal="fade" data-parallax="0.2" style="--parallax-speed: 0.2">')
   expect(html).not.toContain('<!--')
 })
 
@@ -56,7 +61,9 @@ test('renders gfm tables', async () => {
 
 test('applies a directive only to the section that follows it', async () => {
   const { html } = await renderTalk(talk('## One\n\n<!-- motion: reveal=slide -->\n\n## Two\n\n## Three\n'), 'a.md')
-  expect(html).toMatch(/<section><h2[^>]*>One[^]*<section data-reveal="slide"><h2[^>]*>Two[^]*<section><h2[^>]*>Three/)
+  expect(html).toMatch(
+    /<section id="one"><h2[^>]*>One[^]*<section id="two" data-reveal="slide"><h2[^>]*>Two[^]*<section id="three"><h2[^>]*>Three/,
+  )
 })
 
 test('fails when a directive is followed by an h3', async () => {

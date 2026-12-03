@@ -9,14 +9,12 @@ export interface TalkSummary {
 export function renderIndex(talks: TalkSummary[]): string {
   const items = talks.map(
     (talk) =>
-      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)}</a><p>${escapeHtml(talk.description)}</p></li>`,
+      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)} <code>${talk.slug}</code></a><p>${escapeHtml(talk.description)}</p></li>`,
   )
-  const body = `<main>
-      <h1>Talks</h1>
+  const body = `<h1>Talks</h1>
       <ul>
         ${items.join('\n        ')}
-      </ul>
-    </main>`
+      </ul>`
   return renderDocument(
     { title: 'Talks', description: 'Talks built from Markdown.' },
     stylesheet(SHARED_STYLESHEET),

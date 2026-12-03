@@ -39,7 +39,7 @@ test('page has title, description, and rendered markdown', () => {
   expect(page).toContain('<title>Full fixture</title>')
   expect(page).toContain('<meta name="color-scheme" content="light dark">')
   expect(page).toContain('<meta name="description" content="A fixture talk with a theme and a script.">')
-  expect(page).toContain('<section data-reveal="fade">')
+  expect(page).toContain('<section id="first" data-reveal="fade">')
 })
 
 test('bare talk has a stylesheet but no theme or script references', () => {
@@ -52,6 +52,21 @@ test('full talk bundles its theme into the emitted css', () => {
   const page = readOutput('talks/full/index.html')
   const cssHref = /<link rel="stylesheet"[^>]+href="\/(assets\/[^"]+\.css)"/.exec(page)?.[1] ?? ''
   expect(readOutput(cssHref)).toContain('rebeccapurple')
+})
+
+const SKIP_LINK = '<a class="skip-link" href="#main">Skip to content</a>'
+
+test('talk page and index start with a skip link to one main landmark', () => {
+  for (const html of [readOutput('talks/full/index.html'), readOutput('index.html')]) {
+    expect(html).toMatch(new RegExp(`<body>\\s*${SKIP_LINK}`))
+    expect(html.match(/<main\b[^>]*>/g)).toEqual(['<main id="main">'])
+  }
+})
+
+test('index link text includes the talk slug', () => {
+  const index = readOutput('index.html')
+  expect(index).toMatch(/<a href="\/talks\/bare\/">[^<]*<code>bare<\/code><\/a>/)
+  expect(index).toMatch(/<a href="\/talks\/full\/">[^<]*<code>full<\/code><\/a>/)
 })
 
 test('index escapes talk metadata', () => {

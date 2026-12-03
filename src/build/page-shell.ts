@@ -11,7 +11,7 @@ export function renderPage(talk: RenderedTalk, source: TalkSource): string {
     source.themePath ? stylesheet(`/${source.themePath}`) : '',
     source.scriptPath ? `<script type="module" src="/${source.scriptPath}"></script>` : '',
   ]
-  return renderDocument(talk.frontmatter, head.filter(Boolean).join('\n    '), `<main>${talk.html}</main>`)
+  return renderDocument(talk.frontmatter, head.filter(Boolean).join('\n    '), talk.html)
 }
 
 export function renderDocument(meta: { title: string; description: string }, head: string, body: string): string {
@@ -27,7 +27,8 @@ export function renderDocument(meta: { title: string; description: string }, hea
     ${head}
   </head>
   <body>
-    ${body}
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main">${body}</main>
   </body>
 </html>
 `

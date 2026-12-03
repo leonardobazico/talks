@@ -40,7 +40,7 @@ test('example has a table, nested list and external link', () => {
 test('example has reveal, parallax and plain sections', () => {
   expect(page).toMatch(/<section[^>]*data-reveal=/)
   expect(page).toMatch(/<section[^>]*data-parallax=/)
-  expect(page).toMatch(/<section><h2/)
+  expect(page).toMatch(/<section id="[^"]+"><h2/)
 })
 
 test('example has a code line longer than 120 characters', () => {
