@@ -20,9 +20,6 @@
 figure.code-block,
 pre:not(figure.code-block pre) {
   border-block: 1px solid var(--bat-rule);
-}
-
-figure.code-block {
   font-size: 0.9em;
 }
 
@@ -37,7 +34,7 @@ pre {
 }
 
 figure.code-block figcaption,
-pre:not([data-title])::before {
+pre[data-language]:not([data-title])::before {
   display: block;
   padding-block: 0.4rem;
   padding-inline-start: calc(var(--bat-gutter) + var(--bat-pad));
@@ -53,7 +50,7 @@ figure.code-block figcaption::before {
   font-weight: 400;
 }
 
-pre:not([data-title])::before {
+pre[data-language]:not([data-title])::before {
   content: attr(data-language) / '';
   color: var(--term-text-ansi-7);
   font-weight: 400;
@@ -66,10 +63,6 @@ pre {
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-pre:not(figure.code-block pre) {
-  font-size: 0.9em;
 }
 
 pre code {

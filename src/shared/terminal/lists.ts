@@ -2,7 +2,12 @@ const LEADING_LABEL = /^[A-Z][A-Za-z ]*(?:\([A-Za-z0-9 ]+\))?:/
 const ERROR_LABELS = new Set(['Gotcha:', 'Caveat:'])
 
 export function decorateListItems(): void {
+  document.querySelectorAll('main ul, main ol').forEach(keepListRole)
   document.querySelectorAll<HTMLElement>('main li, main p').forEach(decorateLabel)
+}
+
+function keepListRole(list: Element) {
+  list.setAttribute('role', 'list')
 }
 
 function decorateLabel(item: HTMLElement) {

@@ -117,6 +117,43 @@ for (const talkPage of TERMINAL_PAGES) {
       expect((await styleOf(numbered, '::before')).content).toBe('none')
     })
 
+    test('nested unordered items get outlined square markers', async ({ page }) => {
+      const nested = page.locator('[id="4-startup-files-on-macos"] ul ul > li').first()
+
+      const marker = await styleOf(nested, '::before')
+      expect(marker.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      expect(marker.boxShadow).toContain(MARKER)
+      expect(marker.boxShadow).toContain('inset')
+      expect(marker.width).toBe(marker.height)
+    })
+
+    test('styled lists keep their list role', async ({ page }) => {
+      const section = page.locator('[id="7-one-git-identity-per-client"]')
+
+      await expect(section.locator('ul').first()).toHaveAttribute('role', 'list')
+      await expect(section.locator('ol')).toHaveAttribute('role', 'list')
+    })
+
+    test('a callout in an ordered list drops its number and clears its arrow', async ({ page }) => {
+      const callout = page.locator('[id="7-one-git-identity-per-client"] ol > li').first()
+      await callout.evaluate((item) => {
+        item.classList.add('callout-error')
+        const label = document.createElement('span')
+        label.className = 'label'
+        label.textContent = 'Gotcha:'
+        item.prepend(label, ' ')
+      })
+
+      const layout = await callout.evaluate((item) => {
+        const arrow = getComputedStyle(item, '::before')
+        const labelLeft = item.querySelector('.label')?.getBoundingClientRect().left ?? 0
+        const arrowRight = item.getBoundingClientRect().left + parseFloat(arrow.left) + parseFloat(arrow.width)
+        return { listStyleType: getComputedStyle(item).listStyleType, arrowRight, labelLeft }
+      })
+      expect(layout.listStyleType).toBe('none')
+      expect(layout.arrowRight).toBeLessThanOrEqual(layout.labelLeft)
+    })
+
     test('a label with a parenthesized abbreviation is bold', async ({ page }) => {
       const label = page.locator('[id="3-command-line-tools-zsh-vs-bash-vs-fish"] span.label', {
         hasText: 'Portable Operating System Interface (POSIX):',

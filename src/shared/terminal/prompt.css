@@ -1,5 +1,5 @@
 h1 {
-  font-size: 1.6em;
+  font-size: max(1.6em, 18.66px);
   line-height: 1.35;
 }
 

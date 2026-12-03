@@ -10,6 +10,7 @@ import { unified } from 'unified'
 import { TalkError } from './directive'
 import { parseFenceMeta } from './fence-meta'
 import { rehypeCodeCaptions } from './rehype-code-captions'
+import { rehypeCodeLines } from './rehype-code-lines'
 import { rehypeScrollableTables } from './rehype-scrollable-tables'
 import { remarkFenceMeta } from './remark-fence-meta'
 import { remarkSections } from './remark-sections'
@@ -60,6 +61,7 @@ export async function renderTalk(markdown: string, file: string): Promise<Render
       parseMetaString: (meta) => parseFenceMeta(meta, 'fence'),
       transformers: [fenceDataAttributes, transformerConsoleLines(), transformerIniTokens()],
     })
+    .use(rehypeCodeLines)
     .use(rehypeCodeCaptions)
     .use(rehypeStringify)
     .process(content)

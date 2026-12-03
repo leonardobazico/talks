@@ -11,9 +11,7 @@ export const MARKER = 'rgb(152, 159, 177)'
 
 export const styleOf = (locator: Locator, pseudo?: string) =>
   locator.evaluate((element, pseudoElement) => {
-    const { color, fontWeight, fontSize, backgroundColor, width, height, content, listStyleType } = getComputedStyle(
-      element,
-      pseudoElement,
-    )
-    return { color, fontWeight, fontSize, backgroundColor, width, height, content, listStyleType }
+    const style = getComputedStyle(element, pseudoElement)
+    const { color, fontWeight, fontSize, backgroundColor, boxShadow, width, height, content, listStyleType } = style
+    return { color, fontWeight, fontSize, backgroundColor, boxShadow, width, height, content, listStyleType }
   }, pseudo)

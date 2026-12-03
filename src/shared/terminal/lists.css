@@ -52,8 +52,10 @@ ul > li.callout-error::before {
   font-weight: 700;
 }
 
+li.callout-error,
 p.callout-error {
   padding-inline-start: 2.2ch;
+  list-style: none;
 }
 
 .callout-error .label {

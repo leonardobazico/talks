@@ -93,5 +93,36 @@ for (const talkPage of TERMINAL_PAGES) {
         if (!block.scrolls) expect(block.tabindex).toBeNull()
       }
     })
+
+    test('a block without a language or title has line numbers and no header', async ({ page }) => {
+      const plain = page.locator('#plain-block')
+      await page.locator('[id="5-history"]').evaluate((section) => {
+        const pre = document.createElement('pre')
+        pre.id = 'plain-block'
+        pre.innerHTML = '<code><span class="line">plain</span></code>'
+        section.append(pre)
+      })
+
+      expect((await styleOf(plain, '::before')).content).toBe('none')
+      expect((await styleOf(plain.locator('.line'), '::before')).content).toMatch(/^counter\(line\)/)
+    })
+
+    test('a code block that scrolls stays a focusable named region', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.addInitScript(() => {
+        const sheet = new CSSStyleSheet()
+        sheet.replaceSync(
+          'pre[data-title="~/.gitconfig"] { white-space: pre !important; overflow-wrap: normal !important; }',
+        )
+        document.adoptedStyleSheets = [sheet]
+      })
+      await openPage(page, talkPage)
+
+      const scrolling = page.locator('pre[data-title="~/.gitconfig"]')
+      expect(await scrolling.evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(true)
+      await expect(scrolling).toHaveAttribute('tabindex', '0')
+      await expect(scrolling).toHaveAttribute('role', 'region')
+      await expect(scrolling).toHaveAttribute('aria-label', '~/.gitconfig')
+    })
   })
 }
