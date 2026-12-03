@@ -20,6 +20,15 @@ export const demoAnimationCount = (page: Page) =>
 export const scrollDemoIntoView = (page: Page) =>
   demo(page).evaluate((pre) => pre.scrollIntoView({ block: 'center', behavior: 'instant' }))
 
+export const scrollDemoTopTo = (page: Page, top: number) =>
+  demo(page).evaluate(
+    (pre, top) => window.scrollBy({ top: pre.getBoundingClientRect().top - top, behavior: 'instant' }),
+    top,
+  )
+
+export const nextFrames = (page: Page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+
 export const recordDemoPlayback = (page: Page) =>
   demo(page).evaluate(
     (pre) =>

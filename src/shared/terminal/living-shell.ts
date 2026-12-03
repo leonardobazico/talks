@@ -7,7 +7,6 @@ const PAUSE_AFTER_COMMAND_MS = 400
 const OUTPUT_LINE_INTERVAL_MS = 150
 const OUTPUT_FADE_MS = 120
 const TALL_BLOCK_COVERAGE = 0.9
-const VIEW_RATIOS = Array.from({ length: 21 }, (_, step) => step / 20)
 const UNTYPED_COMMAND = { width: '0ch', overflow: 'clip', whiteSpace: 'pre' }
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -22,26 +21,42 @@ export function startCursorGuide(): void {
     placeGuide(guide, row, true)
   })
   new ResizeObserver(() => placeGuide(guide, activeRow(), false)).observe(main)
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) guide.getAnimations().forEach((slide) => slide.finish())
+  })
 }
 
 export function startConsoleDemos(): void {
   if (reducedMotion.matches) return
   const demos = [...document.querySelectorAll<HTMLPreElement>('pre[data-language="console"]')]
   demos.forEach(hideDemo)
+  const visibleDemos = new Set<Element>()
+  const playDemosInFullView = () =>
+    [...visibleDemos].filter(isInFullView).forEach((demo) => {
+      observer.unobserve(demo)
+      visibleDemos.delete(demo)
+      playDemo(demo)
+    })
   const observer = new IntersectionObserver(
-    (entries) =>
-      entries.filter(isInFullView).forEach(({ target }) => {
-        observer.unobserve(target)
-        playDemo(target)
-      }),
-    { threshold: VIEW_RATIOS },
+    (entries) => {
+      entries.forEach(({ target, isIntersecting }) => toggleMember(visibleDemos, target, isIntersecting))
+      playDemosInFullView()
+    },
+    { threshold: [0, 1] },
   )
   demos.forEach((demo) => observer.observe(demo))
+  addEventListener('scroll', playDemosInFullView, { passive: true })
   reducedMotion.addEventListener('change', () => {
     if (!reducedMotion.matches) return
     observer.disconnect()
+    visibleDemos.clear()
     demos.forEach(finishDemo)
   })
+}
+
+function toggleMember<T>(members: Set<T>, member: T, isMember: boolean): void {
+  if (isMember) members.add(member)
+  if (!isMember) members.delete(member)
 }
 
 function createDecoration(tagName: 'div' | 'span', className: string): HTMLElement {
@@ -57,12 +72,12 @@ function moveCursorTo(row: HTMLElement): void {
 }
 
 function placeGuide(guide: HTMLElement, row: HTMLElement | undefined, shouldSlide: boolean): void {
-  const line = row ? promptLineOf(row, guide) : undefined
-  if (!line) return
+  const box = row ? headingBoxOf(row, guide) : undefined
+  if (!box) return
   const from = getComputedStyle(guide).transform
-  const to = `translateY(${line.top}px)`
+  const to = `translateY(${box.top}px)`
   guide.getAnimations().forEach((animation) => animation.cancel())
-  guide.style.blockSize = `${line.height}px`
+  guide.style.blockSize = `${box.height}px`
   guide.style.transform = to
   if (shouldSlide && guide.hasAttribute('data-placed') && !reducedMotion.matches) {
     guide.animate([{ transform: from }, { transform: to }], GUIDE_SLIDE)
@@ -70,27 +85,17 @@ function placeGuide(guide: HTMLElement, row: HTMLElement | undefined, shouldSlid
   guide.setAttribute('data-placed', '')
 }
 
-function promptLineOf(row: HTMLElement, guide: HTMLElement): { top: number; height: number } | undefined {
-  const heading = headingOf(row)
-  const prompt = heading?.querySelector('.prompt')?.getClientRects()[0]
+function headingBoxOf(row: HTMLElement, guide: HTMLElement): { top: number; height: number } | undefined {
+  const heading = headingOf(row)?.getBoundingClientRect()
   const container = guide.offsetParent?.getBoundingClientRect()
-  if (!heading || !prompt || !container) return undefined
-  const height = parseFloat(getComputedStyle(heading).lineHeight)
-  const center = prompt.top + prompt.height / 2
-  return { top: center - height / 2 - container.top, height }
+  if (!heading || !container) return undefined
+  return { top: heading.top - container.top, height: heading.height }
 }
 
-function isInFullView({
-  isIntersecting,
-  intersectionRatio,
-  intersectionRect,
-  boundingClientRect,
-  rootBounds,
-}: IntersectionObserverEntry): boolean {
-  if (!isIntersecting) return false
-  if (intersectionRatio >= 1) return true
-  const viewportHeight = rootBounds?.height ?? innerHeight
-  return boundingClientRect.height > viewportHeight && intersectionRect.height >= viewportHeight * TALL_BLOCK_COVERAGE
+function isInFullView(demo: Element): boolean {
+  const { top, bottom, height } = demo.getBoundingClientRect()
+  if (height <= innerHeight) return top >= 0 && bottom <= innerHeight
+  return Math.min(bottom, innerHeight) - Math.max(top, 0) >= innerHeight * TALL_BLOCK_COVERAGE
 }
 
 function hideDemo(demo: HTMLElement): void {
@@ -125,6 +130,7 @@ function playLine(line: HTMLElement, delay: number): number {
 
 function typeCommand(command: HTMLElement, delay: number): number {
   const length = command.textContent.length
+  if (length === 0) return delay
   const duration = length * TYPING_MS_PER_CHARACTER
   const typed = { ...UNTYPED_COMMAND, width: `${length}ch` }
   command.animate([UNTYPED_COMMAND, typed], { duration, delay, easing: `steps(${length}, end)`, fill: 'backwards' })

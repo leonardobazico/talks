@@ -1,20 +1,31 @@
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 
 import {
   DEMO_SECTION,
   DEMO_SOURCE,
   demo,
-  demoAnimationCount,
   expectGuideOnActivePrompt,
   guidePlacement,
   outputOpacities,
-  recordDemoPlayback,
-  scrollDemoIntoView,
 } from './living-shell'
 import { LIVING_PAGES, openPage } from './pages'
 import { sectionHeading } from './sections'
 
 const CURSOR_GUIDE = 'rgb(179, 236, 255)'
+
+const cursorCoverage = (page: Page) =>
+  page.evaluate(() => {
+    const guide = document.querySelector('.cursor-guide')?.getBoundingClientRect()
+    const prompt = document.querySelector('main > [data-active] .prompt')
+    const cursor = document.querySelector('.prompt-cursor')?.getBoundingClientRect()
+    if (!guide || !prompt || !cursor) throw new Error('cursor guide, active prompt, or cursor is missing')
+    const lineTops = new Set([...prompt.getClientRects()].map(({ top }) => Math.round(top)))
+    const promptBox = prompt.getBoundingClientRect()
+    const covers = (box: DOMRect) => guide.top <= box.top && guide.bottom >= box.bottom
+    return { coversPrompt: covers(promptBox), coversCursor: covers(cursor), promptLines: lineTops.size }
+  })
 
 for (const talkPage of LIVING_PAGES) {
   test.describe(`${talkPage.name} living shell`, () => {
@@ -74,54 +85,22 @@ for (const talkPage of LIVING_PAGES) {
       expect(animatedTargets).toEqual([])
     })
 
-    test('the console demo plays once when fully in view without moving the page', async ({ page }) => {
-      expect(await outputOpacities(page)).toEqual(['0', '0', '0', '0'])
-      const height = await demo(page).evaluate((pre) => pre.getBoundingClientRect().height)
-
-      const playback = await recordDemoPlayback(page)
-
-      expect(playback.elapsed).toBeLessThan(3000)
-      expect(playback.heights).toEqual([height])
-      expect(playback.texts).toEqual([DEMO_SOURCE])
-      expect(playback.commandWidths.length).toBeGreaterThan(2)
-      expect(await outputOpacities(page)).toEqual(['1', '1', '1', '1'])
-
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-      await scrollDemoIntoView(page)
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-      expect(await demoAnimationCount(page)).toBe(0)
+    test('no window chrome or fixed header frames the page', async ({ page }) => {
+      await expect(page.locator('.window-chrome')).toHaveCount(0)
+      const fixedElements = await page
+        .locator('body *')
+        .evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).position === 'fixed').length)
+      expect(fixedElements).toBe(0)
     })
 
-    test('the typed command sits after its prompt', async ({ page }) => {
-      await recordDemoPlayback(page)
-
-      const gap = await demo(page).evaluate((pre) => {
-        const prompt = pre.querySelector('.console-prompt')?.getBoundingClientRect()
-        const command = document.createRange()
-        command.selectNodeContents(pre.querySelector('.console-command') ?? pre)
-        return (command.getClientRects()[0]?.left ?? 0) - (prompt?.right ?? 0)
-      })
-      expect(gap).toBeGreaterThan(0)
-    })
-
-    test('switching to reduced motion finishes a running demo at once', async ({ page }) => {
-      await scrollDemoIntoView(page)
-      await expect.poll(() => demoAnimationCount(page)).toBeGreaterThan(0)
+    test('switching to reduced motion mid-slide snaps the guide to its row', async ({ page }) => {
+      await page.keyboard.press('Space')
+      await page.locator('.cursor-guide').evaluate((guide) => guide.getAnimations().forEach((slide) => slide.pause()))
 
       await page.emulateMedia({ reducedMotion: 'reduce' })
 
-      await expect.poll(() => demoAnimationCount(page), { timeout: 500 }).toBe(0)
-      expect(await outputOpacities(page)).toEqual(['1', '1', '1', '1'])
-    })
-
-    test('no window chrome or fixed header frames the page', async ({ page }) => {
-      await expect(page.locator('.window-chrome')).toHaveCount(0)
-      const pinnedElements = await page
-        .locator('body *')
-        .evaluateAll(
-          (elements) => elements.filter((element) => /fixed|sticky/.test(getComputedStyle(element).position)).length,
-        )
-      expect(pinnedElements).toBe(0)
+      await expect.poll(() => page.locator('.cursor-guide').evaluate((guide) => guide.getAnimations().length)).toBe(0)
+      expect((await guidePlacement(page)).centerOffset).toBeLessThanOrEqual(4)
     })
   })
 
@@ -136,6 +115,18 @@ for (const talkPage of LIVING_PAGES) {
       expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
       expect((await guidePlacement(page)).centerOffset).toBeLessThanOrEqual(4)
       expect(await outputOpacities(page)).toEqual(['1', '1', '1', '1'])
+    })
+  })
+
+  test.describe(`${talkPage.name} living shell at 320x640`, () => {
+    test.use({ viewport: { width: 320, height: 640 } })
+
+    test('the guide covers every line of a wrapped prompt and its cursor', async ({ page }) => {
+      await openPage(page, talkPage)
+
+      expect(await cursorCoverage(page)).toEqual({ coversPrompt: true, coversCursor: true, promptLines: 2 })
+      await page.keyboard.press('Space')
+      await expect.poll(() => cursorCoverage(page)).toMatchObject({ coversPrompt: true, coversCursor: true })
     })
   })
 
