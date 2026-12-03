@@ -7,3 +7,5 @@ package-lock.json
 .claude/
 skills-lock.json
 docs/mockups/**/*.html
+test-results/
+playwright-report/

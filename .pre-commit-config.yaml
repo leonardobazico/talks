@@ -65,6 +65,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: e2e
+        name: e2e (playwright, axe)
+        entry: mise exec -- npx playwright test
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: gitleaks-history
         name: gitleaks (full history)
         entry: gitleaks git --no-banner

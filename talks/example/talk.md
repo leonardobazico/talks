@@ -110,8 +110,10 @@ an agent skill by `npm run setup-dev`.
    the changed files
 
 ```sh
-npm run lint && npm test && npm run build # run all three before calling a change done; pre-commit runs them for you on commit
+npm run lint && npm test && npm run build && npm run test:e2e # run all four before calling a change done; pre-commit runs them for you on commit
 ```
 
-Pre-commit runs lint, test, and build through `mise exec`, so hooks use the Node version pinned in `mise.toml`. It
+Pre-commit runs lint, test, build, and e2e through `mise exec`, so hooks use the Node version pinned in `mise.toml`. The
+e2e hook runs the Playwright suite in `e2e/` against the `dist` the build hook just produced: axe checks WCAG 2.2 AA
+on every page, the skip link moves focus into `main`, and no page overflows horizontally or logs a console error. It
 also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.

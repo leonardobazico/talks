@@ -20,7 +20,8 @@ mise install
 npm run setup-dev
 ```
 
-`setup-dev` runs `pre-commit install`, `npm ci`, and `npx --yes modern-web-guidance@latest install`. The last one
+`setup-dev` runs `pre-commit install`, `npm ci`, `npx --yes modern-web-guidance@latest install`, and
+`npx playwright install chromium`, which downloads the Chromium the browser tests run in. The Modern Web Guidance step
 installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) agent skill into
 `.agents/skills/`, which is gitignored. Update it with `npx modern-web-guidance@latest update`.
 
@@ -32,10 +33,11 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 | `npm run build`    | Static site in `dist/`                                       |
 | `npm run preview`  | Serves `dist/`                                               |
 | `npm test`         | Vitest suite                                                 |
+| `npm run test:e2e` | Build, then Playwright and axe browser tests against `dist/` |
 | `npm run lint`     | Typecheck, Prettier, ESLint, habit-hooks coaching on failure |
 | `npm run lint:fix` | Same, with Prettier and ESLint fixes applied                 |
 
-Pre-commit runs lint, test, and build on every commit, plus mdformat, gitleaks, and the conventional commit check.
+Pre-commit runs lint, test, build, and e2e on every commit, plus mdformat, gitleaks, and the conventional commit check.
 `pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.
 
 ## Adding a talk

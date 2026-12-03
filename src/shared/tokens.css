@@ -35,11 +35,11 @@
   --shiki-background: var(--color-surface);
   --shiki-token-comment: var(--color-muted);
   --shiki-token-keyword: light-dark(#a8326e, #ff8fc6);
-  --shiki-token-string: light-dark(#2d7a3e, #8fdc9b);
+  --shiki-token-string: light-dark(#276b36, #8fdc9b);
   --shiki-token-constant: light-dark(#8a5a00, #ffc66d);
   --shiki-token-function: var(--color-accent);
   --shiki-token-parameter: var(--color-text);
   --shiki-token-punctuation: var(--color-muted);
-  --shiki-token-string-expression: light-dark(#2d7a3e, #8fdc9b);
+  --shiki-token-string-expression: light-dark(#276b36, #8fdc9b);
   --shiki-token-link: var(--color-accent);
 }

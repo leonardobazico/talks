@@ -7,18 +7,21 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "setup-dev": "pre-commit install && npm ci && npx --yes modern-web-guidance@latest install",
+    "setup-dev": "pre-commit install && npm ci && npx --yes modern-web-guidance@latest install && npx playwright install chromium",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "sh scripts/lint.sh",
     "lint:fix": "sh scripts/lint.sh --fix",
     "habits:changed": "habit-hooks"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@shikijs/rehype": "^4.6.0",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",

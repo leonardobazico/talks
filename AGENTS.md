@@ -7,7 +7,7 @@ Each talk is a responsive landing page built by Vite from `talks/<slug>/talk.md`
 
 ## Before Considering Work Complete
 
-- Run `npm run lint`, `npm test`, and `npm run build`. All must pass.
+- Run `npm run lint`, `npm test`, `npm run build`, and `npm run test:e2e`. All must pass.
 - `npm run lint` holds back ESLint output until habit-hooks has coached on it. Read the coaching first.
 
 ## Rules

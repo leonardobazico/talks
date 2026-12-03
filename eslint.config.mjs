@@ -7,7 +7,15 @@ import { configs as tseslintConfigs } from 'typescript-eslint'
 
 export default defineConfig(
   {
-    ignores: ['node_modules/**', 'dist/**', '.superpowers/**', '.agents/**', '.claude/**'],
+    ignores: [
+      'node_modules/**',
+      'dist/**',
+      'test-results/**',
+      'playwright-report/**',
+      '.superpowers/**',
+      '.agents/**',
+      '.claude/**',
+    ],
   },
   eslint.configs.recommended,
   sonarjsConfigs.recommended,
