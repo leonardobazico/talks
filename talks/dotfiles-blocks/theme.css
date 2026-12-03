@@ -1,0 +1,78 @@
+@import url('../../src/shared/terminal/terminal.css') layer(talk.terminal);
+@import url('../../src/shared/terminal/living-shell.css') layer(talk.living-shell);
+
+@layer talk.blocks {
+  :root {
+    --blocks-column: min(1040px, 56vw);
+    --blocks-gutter-gap: 2vw;
+    --measure: 100%;
+  }
+
+  .voxel-gutter {
+    display: none;
+  }
+
+  .voxel-gutter svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 360px;
+    block-size: auto;
+  }
+
+  .voxel-gutter-left svg {
+    margin-inline-start: auto;
+  }
+
+  .voxel polygon {
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .voxel-floor line {
+    stroke: var(--term-ansi-15);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+  }
+
+  @media (width >= 1100px) {
+    main > :is(header.title-row, section[id]) {
+      grid-template-columns: minmax(0, 1fr) var(--blocks-column) minmax(0, 1fr);
+      column-gap: var(--blocks-gutter-gap);
+    }
+
+    main > :is(header.title-row, section[id]) > :not(.voxel-gutter) {
+      grid-column: 2;
+    }
+
+    .voxel-gutter {
+      display: block;
+      contain: size;
+      grid-row: 1 / span var(--content-rows, 1);
+    }
+
+    .voxel-gutter svg {
+      position: sticky;
+      inset-block-start: var(--space-s);
+    }
+
+    .voxel-gutter-left {
+      grid-column: 1;
+    }
+
+    .voxel-gutter-right {
+      grid-column: 3;
+    }
+
+    .cursor-guide {
+      inset-inline: calc((100% - var(--blocks-column)) / 2 - var(--cursor-guide-bleed));
+    }
+
+    h1 {
+      font-size: max(18.66px, min(1.6em, var(--blocks-column) / 34));
+    }
+
+    h2 {
+      font-size: max(18.66px, min(1.3em, var(--blocks-column) / 40));
+    }
+  }
+}

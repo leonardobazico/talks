@@ -58,11 +58,13 @@ function followScroll(): void {
 }
 
 function settleScroll(): void {
-  if (!isScrollHeld) return activate(rowAtActivationLine())
+  const wasDiverted = isScrollHeld && needsScrollToReach(activeRow())
+  if (!isScrollHeld || wasDiverted) activate(rowAtActivationLine())
   isScrollHeld = false
 }
 
-function needsScrollToReach(row: HTMLElement): boolean {
+function needsScrollToReach(row: HTMLElement | undefined): boolean {
+  if (!row) return false
   const margin = parseFloat(getComputedStyle(row).scrollMarginBlockStart) || 0
   const maxScroll = document.documentElement.scrollHeight - innerHeight
   const destination = Math.min(Math.max(row.getBoundingClientRect().top + scrollY - margin, 0), maxScroll)

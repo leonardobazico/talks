@@ -19,7 +19,7 @@ export const expectTitleRowActive = async (page: Page) => {
 export const distanceToSection = (page: Page, id: string) =>
   sectionRow(page, id).evaluate((section) => section.getBoundingClientRect().top)
 
-export const scrollMarginOf = (page: Page, id: string) =>
+const scrollMarginOf = (page: Page, id: string) =>
   sectionRow(page, id).evaluate((section) => parseFloat(getComputedStyle(section).scrollMarginBlockStart))
 
 export const expectScrollSettledOn = async (page: Page, id: string) => {

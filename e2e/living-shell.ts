@@ -56,13 +56,14 @@ export const guidePlacement = (page: Page) =>
     const main = document.querySelector('main')
     const guide = document.querySelector('.cursor-guide')?.getBoundingClientRect()
     const prompt = document.querySelector('main > [data-active] .prompt')?.getBoundingClientRect()
-    if (!main || !guide || !prompt) throw new Error('cursor guide, active prompt, or main is missing')
+    const heading = document.querySelector('main > [data-active] > :is(h1, h2)')
+    if (!main || !guide || !prompt || !heading) throw new Error('cursor guide, active prompt, or main is missing')
     const probe = document.createElement('span')
     probe.style.cssText = 'position: absolute; inline-size: 2ch'
     main.append(probe)
     const twoCh = probe.getBoundingClientRect().width
     probe.remove()
-    const column = main.getBoundingClientRect()
+    const column = heading.getBoundingClientRect()
     return {
       centerOffset: Math.abs((guide.top + guide.bottom) / 2 - (prompt.top + prompt.bottom) / 2),
       bleeds: [column.left - guide.left, guide.right - column.right],
