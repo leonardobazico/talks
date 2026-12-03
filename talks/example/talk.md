@@ -123,7 +123,7 @@ guide rules out taking them over in document flow. Letter keys such as `j` and `
 
 The row that keys move from carries `data-active`: the title row or the section whose top most recently passed 40% of
 the viewport, or the last row at the page bottom. A key jump or an in-page link makes its target active at once, and
-scroll updates wait until that scroll ends.
+scroll updates wait until that scroll ends. An in-page link to a section also moves focus to its heading.
 
 ## The lint gate
 

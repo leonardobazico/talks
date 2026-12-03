@@ -17,3 +17,7 @@ function precedes(node: Node, other: Node): boolean {
 export function rows(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('main > header.title-row, main > section[id]')]
 }
+
+export function headingOf(row: HTMLElement): HTMLElement | null {
+  return row.querySelector<HTMLElement>(':scope > :is(h1, h2)')
+}

@@ -3,16 +3,14 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 import { openPage, TERMINAL_PAGES } from './pages'
+import { expectOnlyActiveRow, sectionHeading, sectionRow } from './sections'
 
-const sectionHeading = (page: Page, id: string) => page.locator(`main > section[id="${id}"] > h2`)
-const sectionRow = (page: Page, id: string) => page.locator(`main > section[id="${id}"]`)
 const titleHeading = (page: Page) => page.locator('main > header.title-row > h1')
 const focusedTag = (page: Page) => page.evaluate(() => document.activeElement?.tagName)
 
 const expectActiveSection = async (page: Page, id: string) => {
   await expect(sectionHeading(page, id)).toBeFocused()
-  await expect(sectionRow(page, id)).toHaveAttribute('data-active')
-  await expect(page.locator('main > [data-active]')).toHaveCount(1)
+  await expectOnlyActiveRow(page, id)
 }
 
 for (const talkPage of TERMINAL_PAGES) {
@@ -104,23 +102,40 @@ for (const talkPage of TERMINAL_PAGES) {
       await expect(page.locator('main > header.title-row')).toHaveAttribute('data-active')
     })
 
-    test('Space inside a focused scrollable region scrolls the region', async ({ page }) => {
+    test('Space inside a scrollable region scrolls the region, even from a focused child', async ({ page }) => {
       const region = page.getByRole('region', { name: 'scroll test' })
+      const child = region.locator('p')
       await sectionRow(page, '2-what-a-dotfile-is').evaluate((section) => {
         const scroller = document.createElement('div')
         scroller.setAttribute('role', 'region')
         scroller.setAttribute('aria-label', 'scroll test')
         scroller.tabIndex = 0
         scroller.style.cssText = 'height: 100px; overflow: auto'
-        scroller.innerHTML = '<p style="height: 1000px">tall content</p>'
+        scroller.innerHTML = '<p tabindex="-1" style="height: 1000px">tall content</p>'
         section.append(scroller)
       })
-      await region.focus()
+      await child.focus()
 
       await page.keyboard.press('Space')
 
       await expect.poll(() => region.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
-      await expect(region).toBeFocused()
+      await expect(child).toBeFocused()
+    })
+
+    test('Space on a focused button activates it and keeps focus there', async ({ page }) => {
+      const button = page.getByRole('button', { name: 'press test' })
+      await sectionRow(page, '2-what-a-dotfile-is').evaluate((section) => {
+        const pressTest = document.createElement('button')
+        pressTest.textContent = 'press test'
+        pressTest.addEventListener('click', () => pressTest.setAttribute('data-pressed', ''))
+        section.append(pressTest)
+      })
+      await button.focus()
+
+      await page.keyboard.press('Space')
+
+      await expect(button).toHaveAttribute('data-pressed')
+      await expect(button).toBeFocused()
     })
   })
 }
