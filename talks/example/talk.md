@@ -110,6 +110,21 @@ const renderingRule = 'motion is progressive enhancement, never required to read
 Implementation details follow [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), installed as
 an agent skill by `npm run setup-dev`.
 
+## Keyboard between sections
+
+A talk opts into section keys from its `main.ts` by calling `startSectionNavigation()` from
+`src/shared/terminal/section-navigation.ts`. Space moves to the next section and Shift+Space to the previous one. A
+jump moves focus to the section heading, which takes focus with `tabindex="-1"` without entering the Tab order, so the
+next Tab, the screen reader, and the visible position agree. Under reduced motion the jump scrolls instantly.
+
+The keys stay with the browser when Alt, Control, or Meta is held, when focus is on a link, button, or form field, and
+inside a focused scrollable region. Arrow keys keep scrolling the page: the Modern Web Guidance `spatial-navigation`
+guide rules out taking them over in document flow. Letter keys such as `j` and `k` are not bound (WCAG 2.2 SC 2.1.4).
+
+The row that keys move from carries `data-active`: the title row or the section whose top most recently passed 40% of
+the viewport, or the last row at the page bottom. A key jump or an in-page link makes its target active at once, and
+scroll updates wait until that scroll ends.
+
 ## The lint gate
 
 `npm run lint` runs `scripts/lint.sh`:

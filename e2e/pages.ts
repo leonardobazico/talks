@@ -17,7 +17,7 @@ export const PAGES: readonly TalkPage[] = [
 
 export const TERMINAL_PAGES = PAGES.filter(({ wrapsCode }) => wrapsCode)
 
-export const openPage = async (page: Page, { path, heading }: TalkPage) => {
-  await page.goto(path)
+export const openPage = async (page: Page, { path, heading }: TalkPage, fragment = '') => {
+  await page.goto(`${path}${fragment}`)
   await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
 }

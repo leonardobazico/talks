@@ -13,3 +13,7 @@ export function wrapTitleRow(): HTMLElement {
 function precedes(node: Node, other: Node): boolean {
   return Boolean(node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
+
+export function rows(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('main > header.title-row, main > section[id]')]
+}

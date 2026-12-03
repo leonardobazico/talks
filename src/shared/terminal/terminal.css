@@ -48,3 +48,7 @@ a {
 .title-row > h1 {
   margin-block-end: var(--space-s);
 }
+
+main > :is(header.title-row, section[id]) {
+  scroll-margin-block-start: var(--space-s);
+}
