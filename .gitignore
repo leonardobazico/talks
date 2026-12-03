@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.DS_Store
 .scratchpad
 .superpowers/
 .agents/skills/modern-web-guidance/
