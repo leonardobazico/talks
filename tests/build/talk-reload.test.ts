@@ -27,3 +27,9 @@ test('editing a symlinked talk source reloads', () => {
   const sourceFiles = new Set(['/repo/dotfiles/dotfiles-talk.md'])
   expect(isTalkPageChange('change', '/repo/dotfiles/dotfiles-talk.md', talksRoot, sourceFiles)).toBe(true)
 })
+
+test('a symlinked talk source going missing waits for it to come back', () => {
+  const sourceFiles = new Set(['/repo/dotfiles/dotfiles-talk.md'])
+  expect(isTalkPageChange('unlink', '/repo/dotfiles/dotfiles-talk.md', talksRoot, sourceFiles)).toBe(false)
+  expect(isTalkPageChange('add', '/repo/dotfiles/dotfiles-talk.md', talksRoot, sourceFiles)).toBe(true)
+})

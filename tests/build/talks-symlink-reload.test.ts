@@ -1,5 +1,5 @@
 import { createServer, type ViteDevServer } from 'vite'
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,35 +9,60 @@ import { talksPlugin } from '../../src/build/talks-plugin'
 
 const TALK_SLUGS = ['first', 'second']
 
-let folder: string
-let server: ViteDevServer
+const WATCHERS = [
+  { name: 'only the plugin watching the source', followSymlinks: false },
+  { name: 'the default watcher following symlinks', followSymlinks: true },
+]
+
+let talksFolder: string | undefined
+let sourceFolder: string | undefined
+let server: ViteDevServer | undefined
 let origin: string
 
-const sourcePath = () => join(folder, 'source.md')
+interface HmrClient {
+  reloads: number
+}
+
+const sourcePath = () => join(sourceFolder ?? '', 'source.md')
 const writeSource = (heading: string) =>
   writeFile(sourcePath(), `---\ntitle: Shared\ndescription: Shared source.\n---\n\n# ${heading}\n\n## Only\n\nText.\n`)
 
-const openHmrSocket = async () => {
+const withHmrClient = async (steps: (client: HmrClient) => Promise<void>) => {
+  const client = { reloads: 0 }
   const socket = new WebSocket(origin.replace(/^http/, 'ws'), 'vite-hmr')
-  await waitForMessage(socket, 'connected')
-  return socket
-}
-
-const waitForMessage = (socket: WebSocket, type: string) =>
-  new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error(`no ${type} message within 5 s`)), 5000)
+  const connected = new Promise<void>((resolve) => {
     socket.addEventListener('message', ({ data }) => {
-      if (JSON.parse(String(data)).type !== type) return
-      clearTimeout(timeout)
-      resolve()
+      const { type } = JSON.parse(String(data))
+      if (type === 'connected') resolve()
+      if (type === 'full-reload') client.reloads += 1
     })
   })
+  try {
+    await connected
+    await steps(client)
+  } finally {
+    socket.close()
+  }
+}
 
-const expectFullReloadAfter = async (change: () => Promise<void>) => {
-  const socket = await openHmrSocket()
-  const reload = waitForMessage(socket, 'full-reload')
-  await change()
-  await reload.finally(() => socket.close())
+const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+const waitForReloads = async (client: HmrClient, count: number) => {
+  const deadline = Date.now() + 5000
+  while (client.reloads < count) {
+    if (Date.now() > deadline)
+      throw new Error(`expected ${count} full-reload messages within 5 s, got ${client.reloads}`)
+    await pause(50)
+  }
+}
+
+const waitForQuiet = async (client: HmrClient) => {
+  let seen = -1
+  while (seen !== client.reloads) {
+    seen = client.reloads
+    await pause(500)
+  }
+  client.reloads = 0
 }
 
 const expectEveryTalkToShow = async (heading: string) => {
@@ -47,38 +72,55 @@ const expectEveryTalkToShow = async (heading: string) => {
   }
 }
 
-beforeAll(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'talks-symlink-'))
-  await writeSource('Original heading')
-  for (const slug of TALK_SLUGS) {
-    await mkdir(join(folder, 'talks', slug), { recursive: true })
-    await symlink('../../source.md', join(folder, 'talks', slug, 'talk.md'))
-  }
-  server = await createServer({
-    configFile: false,
-    root: folder,
-    logLevel: 'silent',
-    plugins: [talksPlugin({ talksDir: 'talks' })],
-    server: { port: 0, strictPort: false },
-  })
-  await server.listen()
-  origin = server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? ''
-}, 30_000)
+describe.each(WATCHERS)('with $name', ({ followSymlinks }) => {
+  beforeAll(async () => {
+    talksFolder = await mkdtemp(join(tmpdir(), 'talks-symlink-root-'))
+    sourceFolder = await mkdtemp(join(tmpdir(), 'talks-symlink-source-'))
+    await writeSource('Original heading')
+    for (const slug of TALK_SLUGS) {
+      await mkdir(join(talksFolder, 'talks', slug), { recursive: true })
+      await symlink(sourcePath(), join(talksFolder, 'talks', slug, 'talk.md'))
+    }
+    server = await createServer({
+      configFile: false,
+      root: talksFolder,
+      logLevel: 'silent',
+      plugins: [talksPlugin({ talksDir: 'talks' })],
+      server: { port: 0, strictPort: false, watch: { followSymlinks } },
+    })
+    await server.listen()
+    origin = server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? ''
+  }, 30_000)
 
-afterAll(async () => {
-  await server.close()
-  await rm(folder, { recursive: true, force: true })
+  afterAll(async () => {
+    await server?.close()
+    for (const folder of [talksFolder, sourceFolder]) {
+      if (folder) await rm(folder, { recursive: true, force: true })
+    }
+  })
+
+  test('editing a shared source reloads and serves fresh content', async () => {
+    await withHmrClient(async (client) => {
+      await writeSource('Edited heading')
+      await waitForReloads(client, 1)
+    })
+    await expectEveryTalkToShow('Edited heading')
+  }, 10_000)
+
+  test('replacing a shared source reloads only once it exists again, and keeps watching it', async () => {
+    await withHmrClient(async (client) => {
+      await waitForQuiet(client)
+      await rm(sourcePath())
+      await pause(1000)
+      expect(client.reloads).toBe(0)
+
+      await writeSource('Replaced heading')
+      await waitForReloads(client, 1)
+      await expectEveryTalkToShow('Replaced heading')
+
+      await writeSource('Edited after replace')
+      await waitForReloads(client, 2)
+      await expectEveryTalkToShow('Edited after replace')
+    })
+  }, 20_000)
 })
-
-test('editing a shared source reloads and serves fresh content', async () => {
-  await expectFullReloadAfter(() => writeSource('Edited heading'))
-  await expectEveryTalkToShow('Edited heading')
-}, 10_000)
-
-test('replacing a shared source (unlink then add) reloads', async () => {
-  await expectFullReloadAfter(async () => {
-    await rm(sourcePath())
-    await writeSource('Replaced heading')
-  })
-  await expectEveryTalkToShow('Replaced heading')
-}, 10_000)

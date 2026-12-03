@@ -8,7 +8,7 @@ export function isTalkPageChange(
   talksRoot: string,
   sourceFiles: ReadonlySet<string>,
 ): boolean {
-  if (sourceFiles.has(file)) return true
+  if (sourceFiles.has(file)) return event !== 'unlink'
   const path = relative(talksRoot, file)
   const insideTalks = path !== '' && !path.startsWith('..') && path.includes(sep)
   if (!insideTalks) return false

@@ -41,7 +41,8 @@ const TEXT_VARIANTS = {
 
 const readCustomProperties = (): Map<string, string> => {
   const css = readFileSync('src/shared/terminal/palette.css', 'utf8')
-  const declarations = css.split(';').map((chunk) => chunk.slice(chunk.lastIndexOf('--')))
+  const body = css.slice(css.indexOf('{') + 1)
+  const declarations = body.split(';').map((chunk) => chunk.slice(chunk.indexOf('--')))
   const properties = declarations
     .filter((declaration) => declaration.startsWith('--') && declaration.includes(':'))
     .map((declaration) => {

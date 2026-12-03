@@ -1,6 +1,6 @@
 import type { Connect, Plugin, ViteDevServer } from 'vite'
 
-import { readFile, realpath } from 'node:fs/promises'
+import { lstat, readFile, realpath } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 import { discoverTalks, type TalkSource } from './discover-talks'
@@ -52,11 +52,16 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
     async configureServer(server) {
       const talksRoot = join(root, talksDir)
       let sourceFiles = new Set<string>()
-      const refreshSourceFiles = async () => {
-        sourceFiles = await resolveSourceFiles(talksDir, root)
-        server.watcher.add([...sourceFiles])
+      let refreshing = Promise.resolve()
+      const refreshSourceFiles = () => {
+        refreshing = refreshing.then(async () => {
+          sourceFiles = await resolveSourceFiles(talksDir, root)
+          server.watcher.add([...sourceFiles])
+        })
+        return refreshing
       }
       const isReloadNeeded = async (event: WatchEvent, file: string) => {
+        if (event === 'unlink' && (await isDanglingLink(file))) return false
         const paths = [file, await resolveRealPath(file)]
         return paths.some((path) => isTalkPageChange(event, path, talksRoot, sourceFiles))
       }
@@ -122,4 +127,9 @@ async function resolveSourceFiles(talksDir: string, root: string): Promise<Set<s
 
 function resolveRealPath(file: string): Promise<string> {
   return realpath(file).catch(() => file)
+}
+
+async function isDanglingLink(file: string): Promise<boolean> {
+  const link = await lstat(file).catch(() => undefined)
+  return link?.isSymbolicLink() ?? false
 }
