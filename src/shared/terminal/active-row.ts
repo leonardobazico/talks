@@ -3,8 +3,12 @@ import { headingOf, rows } from './rows'
 const ACTIVATION_LINE = 0.4
 
 let isScrollHeld = false
+let isTracking = false
+const activeRowListeners = new Set<(row: HTMLElement) => void>()
 
 export function trackActiveRow(): void {
+  if (isTracking) return
+  isTracking = true
   const linkedRow = rowOfFragment(location.hash)
   if (linkedRow) holdActiveRow(linkedRow)
   if (!linkedRow) activate(rowAtActivationLine())
@@ -13,6 +17,13 @@ export function trackActiveRow(): void {
   document.addEventListener('click', followSectionLink)
   addEventListener('wheel', yieldToUserScroll, { passive: true })
   addEventListener('touchstart', yieldToUserScroll, { passive: true })
+}
+
+export function observeActiveRow(onChange: (row: HTMLElement) => void): void {
+  trackActiveRow()
+  const current = activeRow()
+  if (current) onChange(current)
+  activeRowListeners.add(onChange)
 }
 
 export function activeRow(): HTMLElement | undefined {
@@ -106,4 +117,5 @@ function activate(row: HTMLElement | undefined): void {
   if (!row || row.hasAttribute('data-active')) return
   activeRow()?.removeAttribute('data-active')
   row.setAttribute('data-active', '')
+  activeRowListeners.forEach((onChange) => onChange(row))
 }

@@ -1,0 +1,46 @@
+main {
+  position: relative;
+  isolation: isolate;
+}
+
+.cursor-guide {
+  --cursor-guide-bleed: 1ch;
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--cursor-guide-bleed) * -1);
+  z-index: -1;
+  border-radius: 2px;
+  background: var(--term-cursor-guide);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.cursor-guide[data-placed] {
+  visibility: visible;
+}
+
+.prompt-cursor {
+  display: inline-block;
+  inline-size: 0.6em;
+  block-size: 1.1em;
+  margin-inline-start: 0.4ch;
+  vertical-align: -0.2em;
+  background: var(--term-cursor);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: prompt-cursor-blink 1s steps(1, end) 5;
+  }
+}
+
+@keyframes prompt-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.console-command {
+  display: inline-block;
+  vertical-align: top;
+  text-indent: 0;
+}
