@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.scratchpad
 .superpowers/
 .agents/skills/modern-web-guidance/
 .claude/skills/modern-web-guidance
