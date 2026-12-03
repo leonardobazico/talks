@@ -123,13 +123,16 @@ test('wraps tables in a keyboard-scrollable region', async () => {
   expect(html).toContain('<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>')
 })
 
+const preOpeningTag = (html: string) => /<pre(?:[^>"]|"[^"]*")*>/.exec(html)?.[0]
+
 test('titled fence renders a caption and data attributes', async () => {
   const { html } = await renderTalk(talk('```ini title="~/code/<CLIENT FAKE NAME>/.gitconfig"\n[user]\n```\n'), 'a.md')
   expect(html).toContain(
     '<figure class="code-block"><figcaption>~/code/&#x3C;CLIENT FAKE NAME>/.gitconfig</figcaption><pre',
   )
-  expect(html).toMatch(/<pre[^>]*data-language="ini"/)
-  expect(html).toContain('data-title="~/code/<CLIENT FAKE NAME>/.gitconfig"')
+  const pre = preOpeningTag(html)
+  expect(pre).toContain('data-language="ini"')
+  expect(pre).toContain('data-title="~/code/<CLIENT FAKE NAME>/.gitconfig"')
 })
 
 test('untitled fence has a language but no caption', async () => {
@@ -142,7 +145,9 @@ test('untitled fence has a language but no caption', async () => {
 test('titled fence in an unsupported language keeps its caption', async () => {
   const { html } = await renderTalk(talk('```nosuchlang title="notes.txt"\nhello\n```\n'), 'a.md')
   expect(html).toContain('<figure class="code-block"><figcaption>notes.txt</figcaption><pre')
-  expect(html).toMatch(/<pre[^>]*data-language="nosuchlang"/)
+  const pre = preOpeningTag(html)
+  expect(pre).toContain('data-language="nosuchlang"')
+  expect(pre).toContain('data-title="notes.txt"')
 })
 
 test('malformed fence meta fails with file and line', async () => {

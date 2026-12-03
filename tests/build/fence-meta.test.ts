@@ -14,3 +14,7 @@ test('rejects an unquoted title', () =>
   expect(() => parseFenceMeta('title=~/.gitconfig', 'a.md:3')).toThrow(/^a\.md:3 code fence meta must be title="/))
 
 test('rejects unknown keys', () => expect(() => parseFenceMeta('lines="1-3"', 'a.md:3')).toThrow(TalkError))
+
+test.each(['title=""', 'title="   "', 'title="notes.txt" lines="1-3"'])('rejects %s', (meta) =>
+  expect(() => parseFenceMeta(meta, 'a.md:3')).toThrow(/^a\.md:3 code fence meta must be title="/),
+)
