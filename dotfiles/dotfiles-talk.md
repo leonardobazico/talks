@@ -75,16 +75,14 @@ $ zsh -l
 - Problem: consultants change clients often. A wrong author email or SSH key leaks identities between clients and personal accounts.
 - Fix: choose identity by folder with `includeIf`
 
-```
+```text title="~/code/"
 ~/code/
   my-personal-project/
   <CLIENT FAKE NAME>/
   tw/
 ```
 
-`~/.gitconfig`:
-
-```ini
+```ini title="~/.gitconfig"
 [user]
   name = Your Name
   email = you@personal.dev
@@ -93,16 +91,12 @@ $ zsh -l
 	path = ~/.config/git/custom/config
 ```
 
-`~/.config/git/custom/config`:
-
-```ini
+```ini title="~/.config/git/custom/config"
 [includeIf "gitdir:~/code/<CLIENT FAKE NAME>/"]
   path = ~/code/<CLIENT FAKE NAME>/.gitconfig
 ```
 
-`~/code/<CLIENT FAKE NAME>/.gitconfig`:
-
-```ini
+```ini title="~/code/<CLIENT FAKE NAME>/.gitconfig"
 [user]
   email = you@acme.com
   signingkey = ~/.ssh/id_ed25519_acme.pub
