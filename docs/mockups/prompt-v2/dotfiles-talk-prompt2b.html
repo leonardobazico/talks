@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dotfiles: your setup as code</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #403f53;
+        --black: #011627;
+        --inline-bg: #f2f2f2;
+        --sel: #b3ecff;
+        --rule: #989fb1;
+        --t-green: #00857c;
+        --t-cyan: #008761;
+        --t-blue: #4573d3;
+        --t-red: #d3423e;
+        --t-yellow: #9d6e00;
+        --t-yellow-h: #bc8d00;
+        --t-gray: #717878;
+        --t-link: #1277d5;
+        --mono: Monaco, ui-monospace, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--mono);
+        font-size: clamp(15px, 1vw, 19px);
+        line-height: 1.65;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      ::selection {
+        background: var(--sel);
+        color: var(--black);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--t-link);
+        outline-offset: 3px;
+      }
+
+      .skip {
+        position: absolute;
+        left: 1rem;
+        top: -10rem;
+        z-index: 1;
+        padding: 0.4rem 1ch;
+        background: var(--bg);
+        color: var(--t-link);
+        border: 1px solid var(--t-link);
+      }
+      .skip:focus {
+        top: 1rem;
+      }
+
+      main {
+        max-width: 96ch;
+        margin: 0 auto;
+        padding: 0 4ch 14rem;
+      }
+      main:focus,
+      main:focus-visible {
+        outline: none;
+      }
+
+      /* Title block */
+      .title {
+        padding: clamp(4rem, 16vh, 12rem) 0 1rem;
+      }
+      .title .cmd {
+        margin: 0 0 1.25rem;
+        white-space: pre-wrap;
+      }
+      h1 {
+        margin: 0 0 1.75rem;
+        font-size: 2.25em;
+        line-height: 1.2;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .meta {
+        margin: 0;
+        max-width: 72ch;
+        color: var(--t-gray);
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 5.5rem 0 0;
+      }
+
+      /* Prompt headings */
+      section {
+        padding-top: 5.5rem;
+        scroll-margin-top: 2rem;
+      }
+      h2 {
+        margin: 0 0 2.25rem;
+        font-size: 1.3em;
+        line-height: 1.45;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .prompt {
+        white-space: pre-wrap;
+      }
+      .p-arrow {
+        color: var(--t-green);
+        font-weight: 700;
+      }
+      .p-dir {
+        color: var(--t-cyan);
+        font-weight: 700;
+      }
+      .p-git {
+        color: var(--t-blue);
+        font-weight: 700;
+      }
+      .p-branch {
+        color: var(--t-red);
+        font-weight: 700;
+      }
+      .p-dirty {
+        color: var(--t-yellow-h);
+        font-weight: 700;
+      }
+
+      /* Lists */
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        position: relative;
+        padding-left: 3ch;
+        margin: 0 0 1rem;
+      }
+      li::before {
+        content: '-';
+        content: '-' / '';
+        position: absolute;
+        left: 0;
+        color: var(--t-gray);
+      }
+      li ul {
+        margin-top: 0.6rem;
+      }
+      li li {
+        margin-bottom: 0.45rem;
+      }
+      li.gotcha::before {
+        content: '\279C';
+        content: '\279C' / '';
+        color: var(--t-red);
+        font-weight: 700;
+      }
+      .label {
+        font-weight: 700;
+        color: var(--black);
+      }
+      .gotcha .label {
+        color: var(--t-red);
+      }
+
+      code {
+        font-family: inherit;
+        font-size: 1em;
+      }
+      :not(pre) > code {
+        padding: 0.05em 0.5ch;
+        border-radius: 3px;
+        background: var(--inline-bg);
+        color: var(--black);
+      }
+
+      /* bat code blocks */
+      .bat {
+        margin: 1.25rem 0 1.75rem;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        font-size: 0.95em;
+        line-height: 1.55;
+      }
+      .bat figcaption,
+      .bat .l {
+        display: grid;
+        grid-template-columns: 7ch minmax(0, 1fr);
+      }
+      .bat figcaption {
+        border-bottom: 1px solid var(--rule);
+      }
+      .bat figcaption .g {
+        border-right: 1px solid var(--rule);
+      }
+      .bat figcaption .h {
+        padding: 0.4rem 1ch;
+        overflow-wrap: anywhere;
+        color: var(--fg);
+      }
+      .bat figcaption .k {
+        color: var(--t-gray);
+      }
+      .bat figcaption .path {
+        font-weight: 700;
+      }
+
+      .bat pre {
+        margin: 0;
+      }
+      .bat code {
+        display: grid;
+        white-space: pre-wrap;
+      }
+      .bat .n {
+        padding-right: 2ch;
+        border-right: 1px solid var(--rule);
+        text-align: right;
+        color: var(--t-gray);
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .bat .n::before {
+        content: attr(data-n);
+      }
+      .bat .c {
+        min-height: 1.55em;
+        padding-left: calc((var(--i, 0) + 3) * 1ch);
+        padding-right: 1ch;
+        text-indent: calc((var(--i, 0) + 2) * -1ch);
+        overflow-wrap: anywhere;
+      }
+      .bat .l:first-child > * {
+        padding-top: 0.4rem;
+      }
+      .bat .l:last-child > * {
+        padding-bottom: 0.4rem;
+      }
+
+      /* Syntax: console */
+      .s-ps {
+        color: var(--t-green);
+        font-weight: 700;
+      }
+      .s-cmd {
+        color: var(--fg);
+        font-weight: 700;
+      }
+      .s-out {
+        color: var(--t-gray);
+      }
+      /* Syntax: ini */
+      .s-sec {
+        color: var(--t-yellow);
+        font-weight: 700;
+      }
+      .s-key {
+        color: var(--t-blue);
+      }
+      .s-op {
+        color: var(--t-gray);
+      }
+      .s-val {
+        color: var(--t-green);
+      }
+
+      /* ---------- Prompt 1 revisions ---------- */
+      main {
+        max-width: 98ch;
+      }
+      .title {
+        padding: clamp(4rem, 16vh, 12rem) 0 1rem;
+      }
+      h1 {
+        font-size: 1.6em;
+        line-height: 1.35;
+        margin: 0 0 1.5rem;
+      }
+      h1 .prompt,
+      h2 .prompt {
+        white-space: pre;
+      }
+      h2 {
+        font-size: 1.3em;
+        margin: 0 0 2.25rem;
+      }
+      h2 .prompt {
+        display: block;
+      }
+      .p-arrow,
+      .p-dir,
+      .p-git,
+      .p-branch {
+        font-weight: 700;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      li {
+        padding-left: 2.2ch;
+      }
+      li::before {
+        content: '';
+        top: 0.62em;
+        left: 0.2ch;
+        width: 0.42em;
+        height: 0.42em;
+        border-radius: 1px;
+        background: #989fb1;
+      }
+      li li::before {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px #989fb1;
+      }
+      li.gotcha::before {
+        content: '\279C';
+        content: '\279C' / '';
+        top: 0;
+        left: 0;
+        width: auto;
+        height: auto;
+        background: none;
+        box-shadow: none;
+      }
+      hr {
+        width: min(28ch, 40%);
+        margin: 6rem auto 0;
+        border: 0;
+        border-top: 1px dashed #989fb1;
+      }
+
+      /* ---------- Prompt 2: Living shell scroll ---------- */
+      main {
+        position: relative;
+      }
+      header.title,
+      main > section,
+      main > hr {
+        position: relative;
+        z-index: 1;
+      }
+      section,
+      header.title {
+        scroll-margin-top: 1.5rem;
+      }
+
+      /* iTerm2 cursor guide: one band behind the active prompt line. */
+      .guide {
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        left: 2ch;
+        right: 2ch;
+        height: 0;
+        background: #b3ecff;
+        border-radius: 2px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(var(--y, 0px));
+      }
+      .guide.on {
+        opacity: 1;
+      }
+      .guide.slide {
+        transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      /* Block cursor: active row only. */
+      .cur {
+        display: none;
+        width: 0.6em;
+        height: 1.1em;
+        margin-left: 0.4ch;
+        vertical-align: -0.2em;
+        background: #403f53;
+      }
+      .js .active .cur {
+        display: inline-block;
+      }
+
+      /* The demo runs once (only when JS runs and motion is allowed). */
+      .demo .type {
+        display: inline-block;
+        vertical-align: bottom;
+        overflow: hidden;
+        white-space: pre;
+        text-indent: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .js .active .cur {
+          animation: blink 1.06s steps(1, end) infinite;
+        }
+        .js .demo:not(.run) .type {
+          max-width: 0;
+        }
+        .js .demo:not(.run) .out > .c,
+        .js .demo:not(.run) .out > .n::before {
+          opacity: 0;
+        }
+        .js .demo.run .type {
+          animation: type 360ms steps(6, end) 300ms both;
+        }
+        .js .demo.run .out > .c,
+        .js .demo.run .out > .n::before {
+          animation: print 1ms linear both;
+          animation-delay: calc(1100ms + var(--k) * 150ms);
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @keyframes type {
+        from {
+          max-width: 0;
+        }
+        to {
+          max-width: 7ch;
+        }
+      }
+      @keyframes print {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <main id="content" tabindex="-1">
+      <div class="guide" aria-hidden="true"></div>
+
+      <header class="title">
+        <h1>
+          <span class="prompt" aria-hidden="true">
+            <span class="p-arrow">➜</span>
+            <span class="p-dir">dotfiles</span>
+            <span class="p-git">git:(</span>
+            <span class="p-branch">main</span>
+            <span class="p-git">)</span>
+          </span>
+          Dotfiles: your setup as code
+          <span class="cur" aria-hidden="true"></span>
+        </h1>
+        <p class="meta">
+          Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based
+          development.
+        </p>
+      </header>
+
+      <hr />
+
+      <section id="5-startup-files-on-macos" aria-labelledby="h-5">
+        <h2 id="h-5">
+          <span class="prompt" aria-hidden="true">
+            <span class="p-arrow">➜</span>
+            <span class="p-dir">dotfiles</span>
+            <span class="p-git">git:(</span>
+            <span class="p-branch">5-startup-files-on-macos</span>
+            <span class="p-git">)</span>
+            <span class="cur"></span>
+          </span>
+          <span class="sr">5. Startup files on macOS</span>
+        </h2>
+
+        <ul>
+          <li>
+            zsh load order:
+            <code>.zshenv</code>
+            →
+            <code>.zprofile</code>
+            →
+            <code>.zshrc</code>
+            →
+            <code>.zlogin</code>
+            , then
+            <code>.zlogout</code>
+            on exit
+            <ul>
+              <li>
+                <code>.zshenv</code>
+                : every zsh, including scripts. Minimal env vars only, no output
+              </li>
+              <li>
+                <code>.zprofile</code>
+                : login shells, before
+                <code>.zshrc</code>
+                . PATH,
+                <code>brew shellenv</code>
+              </li>
+              <li>
+                <code>.zshrc</code>
+                : interactive shells. Aliases, functions, prompt, completion, options
+              </li>
+            </ul>
+          </li>
+          <li>
+            Every new Terminal or iTerm tab is a login shell, so
+            <code>.zprofile</code>
+            runs every time
+          </li>
+          <li>
+            <span class="label">Demo:</span>
+            <code>echo</code>
+            in each file, open a new tab:
+            <figure class="bat demo">
+              <figcaption>
+                <span class="g"></span>
+                <span class="h"><span class="k">console</span></span>
+              </figcaption>
+              <pre><code><span class="l"><span class="n" data-n="1" aria-hidden="true"></span><span class="c"><span class="s-ps">$</span> <span class="s-cmd type" style="--n:6">zsh -l</span></span></span><span class="l out" style="--k:0"><span class="n" data-n="2" aria-hidden="true"></span><span class="c s-out">.zshenv</span></span><span class="l out" style="--k:1"><span class="n" data-n="3" aria-hidden="true"></span><span class="c s-out">.zprofile</span></span><span class="l out" style="--k:2"><span class="n" data-n="4" aria-hidden="true"></span><span class="c s-out">.zshrc</span></span><span class="l out" style="--k:3"><span class="n" data-n="5" aria-hidden="true"></span><span class="c s-out">.zlogin</span></span></code></pre>
+            </figure>
+          </li>
+        </ul>
+      </section>
+
+      <section id="8-one-git-identity-per-client" aria-labelledby="h-8">
+        <h2 id="h-8">
+          <span class="prompt" aria-hidden="true">
+            <span class="p-arrow">➜</span>
+            <span class="p-dir">dotfiles</span>
+            <span class="p-git">git:(</span>
+            <span class="p-branch">8-one-git-identity-per-client</span>
+            <span class="p-git">)</span>
+            <span class="cur"></span>
+          </span>
+          <span class="sr">8. One Git identity per client</span>
+        </h2>
+
+        <ul>
+          <li>
+            <span class="label">Problem:</span>
+            consultants change clients often. A wrong author email or SSH key leaks identities between clients and
+            personal accounts.
+          </li>
+          <li>
+            <span class="label">Fix:</span>
+            choose identity by folder with
+            <code>includeIf</code>
+            <figure class="bat">
+              <figcaption>
+                <span class="g"></span>
+                <span class="h">
+                  <span class="k">File:</span>
+                  <span class="path">~/code/</span>
+                </span>
+              </figcaption>
+              <pre><code><span class="l"><span class="n" data-n="1" aria-hidden="true"></span><span class="c">~/code/</span></span><span class="l" style="--i:2"><span class="n" data-n="2" aria-hidden="true"></span><span class="c">  my-personal-project/</span></span><span class="l" style="--i:2"><span class="n" data-n="3" aria-hidden="true"></span><span class="c">  &lt;CLIENT FAKE NAME&gt;/</span></span><span class="l" style="--i:2"><span class="n" data-n="4" aria-hidden="true"></span><span class="c">  tw/</span></span></code></pre>
+            </figure>
+
+            <figure class="bat">
+              <figcaption>
+                <span class="g"></span>
+                <span class="h">
+                  <span class="k">File:</span>
+                  <span class="path">~/.gitconfig</span>
+                </span>
+              </figcaption>
+              <pre><code><span class="l"><span class="n" data-n="1" aria-hidden="true"></span><span class="c"><span class="s-sec">[user]</span></span></span><span class="l" style="--i:2"><span class="n" data-n="2" aria-hidden="true"></span><span class="c">  <span class="s-key">name</span> <span class="s-op">=</span> <span class="s-val">Your Name</span></span></span><span class="l" style="--i:2"><span class="n" data-n="3" aria-hidden="true"></span><span class="c">  <span class="s-key">email</span> <span class="s-op">=</span> <span class="s-val">you@personal.dev</span></span></span><span class="l"><span class="n" data-n="4" aria-hidden="true"></span><span class="c"></span></span><span class="l"><span class="n" data-n="5" aria-hidden="true"></span><span class="c"><span class="s-sec">[include]</span></span></span><span class="l" style="--i:2"><span class="n" data-n="6" aria-hidden="true"></span><span class="c">  <span class="s-key">path</span> <span class="s-op">=</span> <span class="s-val">~/.config/git/custom/config</span></span></span></code></pre>
+            </figure>
+
+            <figure class="bat">
+              <figcaption>
+                <span class="g"></span>
+                <span class="h">
+                  <span class="k">File:</span>
+                  <span class="path">~/code/&lt;CLIENT FAKE NAME&gt;/.gitconfig</span>
+                </span>
+              </figcaption>
+              <pre><code><span class="l"><span class="n" data-n="1" aria-hidden="true"></span><span class="c"><span class="s-sec">[user]</span></span></span><span class="l" style="--i:2"><span class="n" data-n="2" aria-hidden="true"></span><span class="c">  <span class="s-key">email</span> <span class="s-op">=</span> <span class="s-val">you@acme.com</span></span></span><span class="l" style="--i:2"><span class="n" data-n="3" aria-hidden="true"></span><span class="c">  <span class="s-key">signingkey</span> <span class="s-op">=</span> <span class="s-val">~/.ssh/id_ed25519_acme.pub</span></span></span><span class="l"><span class="n" data-n="4" aria-hidden="true"></span><span class="c"><span class="s-sec">[core]</span></span></span><span class="l" style="--i:2"><span class="n" data-n="5" aria-hidden="true"></span><span class="c">  <span class="s-key">sshCommand</span> <span class="s-op">=</span> <span class="s-val">ssh -i ~/.ssh/id_ed25519_acme -o IdentitiesOnly=yes</span></span></span></code></pre>
+            </figure>
+          </li>
+          <li>
+            <code>IdentitiesOnly=yes</code>
+            stops ssh-agent offering the wrong key first
+          </li>
+          <li class="gotcha">
+            <span class="label">Gotcha:</span>
+            <code>includeIf gitdir</code>
+            does not apply during
+            <code>git clone</code>
+            (repo does not exist yet). For the first clone use an SSH host alias (
+            <code>Host github-acme</code>
+            in
+            <code>~/.ssh/config</code>
+            ) or
+            <code>GIT_SSH_COMMAND</code>
+            .
+          </li>
+        </ul>
+      </section>
+
+      <hr />
+
+      <section id="15-the-same-idea-for-coding-agents-opencode" aria-labelledby="h-15">
+        <h2 id="h-15">
+          <span class="prompt" aria-hidden="true">
+            <span class="p-arrow">➜</span>
+            <span class="p-dir">dotfiles</span>
+            <span class="p-git">git:(</span>
+            <span class="p-branch">15-the-same-idea-for-coding-agents-opencode</span>
+            <span class="p-git">)</span>
+            <span class="cur"></span>
+          </span>
+          <span class="sr">15. The same idea for coding agents (opencode)</span>
+        </h2>
+
+        <ul>
+          <li>
+            <span class="label">Skill:</span>
+            a folder with a
+            <code>SKILL.md</code>
+            (plus optional scripts), loaded on demand for a task
+          </li>
+          <li>
+            All text, so one more Stow package:
+            <code>opencode/.config/opencode/...</code>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      /* Active row: the title or section whose top most recently passed 40% of
+     the viewport height. It gets the cursor and the iTerm cursor guide. */
+      document.documentElement.classList.add('js')
+      const main = document.querySelector('main')
+      const guide = document.querySelector('.guide')
+      const rows = [document.querySelector('header.title'), ...document.querySelectorAll('main > section')]
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+      let current = null,
+        queued = false
+
+      function lineOf(row) {
+        const h = row.querySelector('h1, h2')
+        return h.tagName === 'H2' ? h.querySelector('.prompt') : h
+      }
+      function placeGuide(animate) {
+        if (!current) return
+        const r = lineOf(current).getBoundingClientRect(),
+          m = main.getBoundingClientRect()
+        const pad = r.height * 0.12
+        guide.classList.toggle('slide', animate && guide.classList.contains('on') && !reduce.matches)
+        guide.style.height = r.height + pad * 2 + 'px'
+        guide.style.setProperty('--y', r.top - m.top - pad + 'px')
+        guide.classList.add('on')
+      }
+      function pick() {
+        queued = false
+        const line = innerHeight * 0.4
+        let next = rows[0]
+        for (const r of rows) if (r.getBoundingClientRect().top <= line) next = r
+        if (next === current) return
+        if (current) current.classList.remove('active')
+        next.classList.add('active')
+        current = next
+        placeGuide(true)
+      }
+      addEventListener(
+        'scroll',
+        () => {
+          if (!queued) {
+            queued = true
+            requestAnimationFrame(pick)
+          }
+        },
+        { passive: true },
+      )
+      addEventListener('resize', () => placeGuide(false))
+      addEventListener('hashchange', () => requestAnimationFrame(pick))
+      if (document.fonts) document.fonts.ready.then(() => placeGuide(false))
+      pick()
+
+      /* The console demo plays once, the first time it is fully in view. */
+      const demo = document.querySelector('.demo')
+      new IntersectionObserver(
+        (es, io) =>
+          es.forEach((e) => {
+            if (!e.isIntersecting) return
+            demo.classList.add('run')
+            io.disconnect()
+          }),
+        { threshold: 1 },
+      ).observe(demo)
+    </script>
+  </body>
+</html>

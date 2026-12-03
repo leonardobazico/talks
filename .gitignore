@@ -6,3 +6,4 @@ dist/
 .agents/skills/modern-web-guidance/
 .claude/skills/modern-web-guidance
 skills-lock.json
+docs/mockups/**/*.mp4
