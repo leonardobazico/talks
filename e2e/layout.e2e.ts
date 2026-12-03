@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { PAGES } from './pages'
+import { openPage, PAGES } from './pages'
 
 const VIEWPORTS = [
   { width: 320, height: 640 },
@@ -8,9 +8,9 @@ const VIEWPORTS = [
   { width: 1920, height: 1080 },
 ]
 
-for (const { name, path, wrapsCode } of PAGES) {
+for (const talkPage of PAGES) {
   for (const viewport of VIEWPORTS) {
-    test.describe(`${name} at ${viewport.width}x${viewport.height}`, () => {
+    test.describe(`${talkPage.name} at ${viewport.width}x${viewport.height}`, () => {
       test.use({ viewport })
 
       test('loads without console errors', async ({ page }) => {
@@ -20,13 +20,13 @@ for (const { name, path, wrapsCode } of PAGES) {
         })
         page.on('pageerror', (error) => errors.push(error.message))
 
-        await page.goto(path, { waitUntil: 'load' })
+        await openPage(page, talkPage)
 
         expect(errors).toEqual([])
       })
 
       test('does not overflow horizontally', async ({ page }) => {
-        await page.goto(path)
+        await openPage(page, talkPage)
 
         const overflow = await page.evaluate(() => {
           const { scrollWidth, clientWidth } = document.documentElement
@@ -36,16 +36,25 @@ for (const { name, path, wrapsCode } of PAGES) {
         expect(overflow).toBeLessThanOrEqual(0)
       })
 
-      if (!wrapsCode) return
+      if (!talkPage.wrapsCode) return
 
       test('code blocks wrap instead of scrolling', async ({ page }) => {
-        await page.goto(path)
+        await openPage(page, talkPage)
 
-        const overflowingBlocks = await page
-          .locator('pre')
-          .evaluateAll((blocks) => blocks.filter((block) => block.scrollWidth > block.clientWidth).length)
+        const codeBlocks = page.locator('pre')
+        await expect(codeBlocks).not.toHaveCount(0)
 
-        expect(overflowingBlocks).toBe(0)
+        const overflowingBlocks = await codeBlocks.evaluateAll((blocks) =>
+          blocks
+            .filter((block) => block.scrollWidth > block.clientWidth)
+            .map((block) => ({
+              title: block.dataset.title,
+              language: block.dataset.language,
+              overflow: block.scrollWidth - block.clientWidth,
+            })),
+        )
+
+        expect(overflowingBlocks).toEqual([])
       })
     })
   }

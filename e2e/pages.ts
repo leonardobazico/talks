@@ -1,4 +1,20 @@
-export const PAGES: readonly { name: string; path: string; wrapsCode: boolean }[] = [
-  { name: 'index', path: '/', wrapsCode: false },
-  { name: 'example', path: '/talks/example/', wrapsCode: false },
+import type { Page } from '@playwright/test'
+
+import { expect } from '@playwright/test'
+
+interface TalkPage {
+  name: string
+  path: string
+  heading: string
+  wrapsCode: boolean
+}
+
+export const PAGES: readonly TalkPage[] = [
+  { name: 'index', path: '/', heading: 'Talks', wrapsCode: false },
+  { name: 'example', path: '/talks/example/', heading: 'How this repo builds talks', wrapsCode: false },
 ]
+
+export const openPage = async (page: Page, { path, heading }: TalkPage) => {
+  await page.goto(path)
+  await expect(page.locator('h1')).toHaveText(heading)
+}

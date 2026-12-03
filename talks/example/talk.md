@@ -114,6 +114,7 @@ npm run lint && npm test && npm run build && npm run test:e2e # run all four bef
 ```
 
 Pre-commit runs lint, test, build, and e2e through `mise exec`, so hooks use the Node version pinned in `mise.toml`. The
-e2e hook runs the Playwright suite in `e2e/` against the `dist` the build hook just produced: axe checks WCAG 2.2 AA
-on every page, the skip link moves focus into `main`, and no page overflows horizontally or logs a console error. It
-also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.
+e2e hook runs the Playwright suite in `e2e/` against the `dist` the build hook just produced: axe runs its automated
+checks tagged WCAG 2.2 AA on every page (automated checks alone do not prove conformance), the skip link moves focus
+into `main`, and no page overflows horizontally or logs a console error. It also runs gitleaks, mdformat, and the
+conventional commit check from `committed.toml`.
