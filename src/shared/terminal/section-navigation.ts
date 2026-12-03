@@ -1,4 +1,4 @@
-import { activeRow, holdActiveRow, trackActiveRow, yieldToUserScroll } from './active-row'
+import { activeRow, holdActiveRow, isRowHeld, trackActiveRow, yieldToUserScroll } from './active-row'
 import { headingOf, rows } from './rows'
 
 const USER_SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
@@ -29,10 +29,10 @@ function makeHeadingsFocusable(): void {
 
 function jumpOnSectionKey(event: KeyboardEvent): void {
   const step = sectionStep(event)
-  const target = step === 0 ? undefined : rowAfter(step)
-  if (!target) return yieldOnScrollKey(event)
-  event.preventDefault()
-  jumpTo(target)
+  if (step === 0) return yieldOnScrollKey(event)
+  const target = rowAfter(step)
+  if (target || isRowHeld()) event.preventDefault()
+  if (target) jumpTo(target)
 }
 
 function rowAfter(step: number): HTMLElement | undefined {

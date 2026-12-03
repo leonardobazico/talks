@@ -20,19 +20,34 @@ const addLinkTo = async (page: Page, id: string) => {
 
 for (const talkPage of TERMINAL_PAGES) {
   test.describe(`${talkPage.name} linked row`, () => {
-    test('from section 17 the next jump reaches the short last row', async ({ page }) => {
+    test('an extra Space during the jump to the last row lets the jump finish', async ({ page }) => {
       const errors: Error[] = []
       page.on('pageerror', (error) => errors.push(error))
-      await openPage(page, talkPage, '#17-our-own-skills')
-      await expectOnlyActiveRow(page, '17-our-own-skills')
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await openPage(page, talkPage, '#16-agents-write-once-use-in-any-harness')
 
       await page.keyboard.press('Space')
+      await page.keyboard.press('Space')
+      await page.keyboard.press('Space')
+
       await expect(sectionHeading(page, 'references')).toBeFocused()
       await expectOnlyActiveRow(page, 'references')
-      await page.keyboard.press('Space')
-
-      await expect(sectionHeading(page, 'references')).toBeFocused()
+      await expect(sectionHeading(page, 'references')).toBeInViewport({ ratio: 1 })
       expect(errors).toEqual([])
+    })
+
+    test('an extra Shift+Space during the jump to the title row lets the jump finish', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await openPage(page, talkPage, '#2-what-a-dotfile-is')
+      const title = page.locator('main > header.title-row > h1')
+
+      await page.keyboard.press('Shift+Space')
+      await page.keyboard.press('Shift+Space')
+      await page.keyboard.press('Shift+Space')
+
+      await expect(title).toBeFocused()
+      await expectTitleRowActive(page)
+      await expect(title).toBeInViewport({ ratio: 1 })
     })
 
     test('a fragment on load shows its heading and activates its row', async ({ page }) => {

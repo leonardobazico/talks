@@ -35,6 +35,10 @@ export function holdActiveRow(row: HTMLElement): void {
   isScrollHeld = needsScrollToReach(row)
 }
 
+export function isRowHeld(): boolean {
+  return isScrollHeld
+}
+
 export function yieldToUserScroll(): void {
   if (isScrollHeld) scrollTo({ top: scrollY, behavior: 'instant' })
   isScrollHeld = false
