@@ -1,15 +1,13 @@
 # Dotfiles: your setup as code
 
-Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based development.
-
-______________________________________________________________________
-
-## 1. Hook
+<!-- Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based development. -->
 
 - "Who has pasted a line into `.zshrc` from some install instructions and never looked at it again?"
 - "If your laptop died today, how long until you're productive again?"
 
-## 2. The Unix philosophy
+______________________________________________________________________
+
+## 1. The Unix philosophy
 
 - Unix and its standards follow a minimalist design that has proven efficient over time
   - Programs do one job, and do it well (modularity)
@@ -18,13 +16,13 @@ ______________________________________________________________________
 - Bridge to the talk: your environment is text files, so `git`, `diff`, `grep` and `ln` work on it
   - Diffable, reviewable, versioned. Git history explains why each line exists
 
-## 3. What a dotfile is
+## 2. What a dotfile is
 
 - Plain-text config, hidden because the name starts with `.`
 - [Origin](https://blog.cani.ne.jp/garden/a-history-of-the-ls-command.html): ls would list `.` and `..` in every single directory, clogging the output. This led to the introduction of the check to skip files starting with a dot, which inadvertently gave rise to "hidden files" (dotfiles) in Unix
 - [Cross-Desktop Group (XDG)](https://www.freedesktop.org/): spec that defines where apps keep config, data and cache (`~/.config`, `~/.local/share`, `~/.cache`) instead of cluttering `$HOME`
 
-## 4. Command line tools: zsh vs bash vs fish
+## 3. Command line tools: zsh vs bash vs fish
 
 - Portable Operating System Interface (POSIX): Unix standard written by IEEE for the shell, utilities and system APIs, so scripts run on any compliant Unix. macOS is a certified UNIX.
 - bash: POSIX-compatible, but not POSIX-only
@@ -36,7 +34,7 @@ ______________________________________________________________________
   - own scripting syntax, so bash snippets from install docs often fail
   - zsh + oh-my-zsh: the common way to get the fish experience in zsh
 
-## 5. Startup files on macOS
+## 4. Startup files on macOS
 
 - zsh load order: `.zshenv` → `.zprofile` → `.zshrc` → `.zlogin`, then `.zlogout` on exit
   - `.zshenv`: every zsh, including scripts. Minimal env vars only, no output
@@ -59,18 +57,18 @@ $ zsh -l
 .zlogin
 ```
 
-## 6. History
+## 5. History
 
 - `HISTFILE`, `HISTSIZE` (memory) vs `SAVEHIST` (disk)
 - `setopt SHARE_HISTORY INC_APPEND_HISTORY HIST_IGNORE_DUPS`
 - `HIST_IGNORE_SPACE`: a leading space keeps a command (and its secrets) out of history
 - Upgrades: Ctrl-R, `fzf`
 
-## 7. Other dotfiles
+## 6. Other dotfiles
 
 - `.gitconfig`, `.ssh/config`, `.editorconfig`, `.npmrc`, `.tool-versions`
 
-## 8. One Git identity per client
+## 7. One Git identity per client
 
 - Problem: consultants change clients often. A wrong author email or SSH key leaks identities between clients and personal accounts.
 - Fix: choose identity by folder with `includeIf`
@@ -114,7 +112,7 @@ $ zsh -l
   1. If you happen to be sharing your screen, you don't need to worry about folder name
   1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
 
-## 9. Why bother
+## 8. Why bother
 
 - Recovery, reproducibility, consistency across machines
 - Not my idea: engineers have versioned and shared dotfiles for decades
@@ -123,7 +121,7 @@ $ zsh -l
   1. Less time on your own setup
   1. A pattern to standardize team onboarding
 
-## 10. Good practices
+## 9. Good practices
 
 - No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, fnox
 - Comment the why, not the what, if possible extract
@@ -132,7 +130,7 @@ $ zsh -l
 - Adopt others' ideas one piece at a time, never fork blindly
   - it's your setup, you should understand it
 
-## 11. Linking files into `$HOME`: Stow
+## 10. Linking files into `$HOME`: Stow
 
 - `ln -s` is one file at a time, by hand. `stow zsh` links a whole package by mirroring its tree into `$HOME`.
 - Stow refuses to overwrite real files. `ln -sf` overwrites silently.
@@ -141,7 +139,7 @@ $ zsh -l
 - Idempotent, fits a bootstrap script
 - Alternatives: bare repo, chezmoi, yadm
 
-## 12. Software as dependencies
+## 11. Software as dependencies
 
 - Same idea as `package.json`, applied to your machine
 - `Brewfile`: CLIs (`brew`), GUI apps and browsers (`cask`), App Store (`mas`)
@@ -149,7 +147,7 @@ $ zsh -l
 - SDKs and runtimes: `mise` or `asdf`
 - Even macOS configs (Dock, key repeat, Finder) can be versioned
 
-## 13. Onboarding a new machine
+## 12. Onboarding a new machine
 
 - 1Password (setup ssh agent )
 - `git clone …`
@@ -157,18 +155,18 @@ $ zsh -l
 - Xcode CommandLineTools → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
 - The same repo can set up servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
 
-## 14. Call to action
+## 13. Call to action
 
 - "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
 
 ______________________________________________________________________
 
-## 15. The same idea for coding agents (opencode)
+## 14. The same idea for coding agents (opencode)
 
 - Harness: the tool that runs the model with your files, shell and config (opencode, Claude Code, Codex)
   - not a new idea: pre-commit hooks, CI/CD pipelines and DevOps practices have harnessed humans to quality standards for years. Coding agents get the same treatment
 - Skill: a folder with a `SKILL.md` (plus optional scripts), loaded on demand for a task
-- opencode follows XDG (back to slide 3). Global config in `~/.config/opencode/`:
+- opencode follows XDG (back to slide 2). Global config in `~/.config/opencode/`:
   - `opencode.json`: model, `permissions`, MCP servers (`mcp.servers`), `plugins`
   - `AGENTS.md`: global instructions
   - `agents/`, `commands/`, `skills/`: custom agents, slash commands, skills
@@ -176,13 +174,13 @@ ______________________________________________________________________
 - Brewfile installs the CLI
 - Never commit credentials: auth lives under `~/.local/share/opencode/`
 
-## 16. Third-party skills and plugins
+## 15. Third-party skills and plugins
 
 - Treat as dependencies: declared in config, pinned, installed by bootstrap
 - Review before installing: instructions plus scripts running with your permissions
 - Gate what you don't trust: most harnesses let a skill run as allow, ask, or deny
 
-## 17. `.agents`: write once, use in any harness
+## 16. `.agents`: write once, use in any harness
 
 - SKILL.md is an open standard
 - opencode reads `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills`
@@ -193,7 +191,7 @@ ______________________________________________________________________
 - Caveat: same files does not mean same interpretation. Test each skill in every harness you use.
   - techniques: evals per harness, and moving steps into deterministic scripts the skill calls
 
-## 18. Our own skills
+## 17. Our own skills
 
 - `write-user-story`: role, goal, value, INVEST check, Given/When/Then acceptance criteria
 - `write-adr`: draft of context, options, trade-offs, consequences, for team review
