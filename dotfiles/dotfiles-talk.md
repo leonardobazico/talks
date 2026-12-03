@@ -16,6 +16,7 @@ ______________________________________________________________________
   - Interfaces are text: transparent and interoperable
   - Everything is a file or a data stream: processes, devices, **config**
 - Bridge to the talk: your environment is text files, so `git`, `diff`, `grep` and `ln` work on it
+  - Diffable, reviewable, versioned. Git history explains why each line exists
 
 ## 3. What a dotfile is
 
@@ -48,7 +49,15 @@ ______________________________________________________________________
   - login shell: the first shell of a session (new macOS tab, `ssh`). Typing `zsh` inside a shell or running a script is not one
 - `/etc/zprofile` runs `path_helper`, which puts system dirs (`/usr/bin`, `/bin`) first and moves anything already in PATH to the end
   - Set Homebrew in `.zshenv` and `/usr/bin/git` wins over brew's `git`. Set it in `.zprofile` (runs after) and brew wins.
-- Demo: `echo` in each file, open a new tab, watch the order
+- Demo: `echo` in each file, open a new tab:
+
+```console
+$ zsh -l
+.zshenv
+.zprofile
+.zshrc
+.zlogin
+```
 
 ## 6. History
 
@@ -111,25 +120,14 @@ ______________________________________________________________________
   1. If you happen to be sharing your screen, you don't need to worry about folder name
   1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
 
-## 9. It's all text
+## 9. Where the repo idea came from
 
-- Diffable, reviewable, versioned
-- Git history explains why each line exists
-
-## 10. Where the repo idea came from
-
-- Unix users shared rc files on mailing lists and Usenet for decades
 - 2010: Zach Holman, "Dotfiles Are Meant to Be Forked". He had forked Ryan Bates' dotfiles first.
   - https://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/
-  - https://github.com/holman/dotfiles
-- 2012: dotfiles.github.io, the unofficial guide to dotfiles on GitHub
-  - https://dotfiles.github.io
-- Rob Pike, "A lesson in shortcuts" (archived)
-  - https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
 - MIT Missing Semester lecture on dotfiles, warns against copying configs blindly
   - https://missing.csail.mit.edu/2019/dotfiles
 
-## 11. Why bother
+## 10. Why bother
 
 - Recovery, reproducibility, consistency across machines
 - Learning: reading other engineers' dotfiles is underrated
@@ -137,7 +135,7 @@ ______________________________________________________________________
   1. Less time on your own setup
   1. A pattern to standardize team onboarding
 
-## 12. Good practices
+## 11. Good practices
 
 - No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, fnox
 - Comment the why, not the what, if possible extract
@@ -146,7 +144,7 @@ ______________________________________________________________________
 - Adopt others' ideas one piece at a time, never fork blindly
   - it's your setup, you should understand it
 
-## 13. Linking files into `$HOME`: Stow
+## 12. Linking files into `$HOME`: Stow
 
 - `ln -s` is one file at a time, by hand. `stow zsh` links a whole package by mirroring its tree into `$HOME`.
 - Stow refuses to overwrite real files. `ln -sf` overwrites silently.
@@ -155,7 +153,7 @@ ______________________________________________________________________
 - Idempotent, fits a bootstrap script
 - Alternatives: bare repo, chezmoi, yadm
 
-## 14. Software as dependencies
+## 13. Software as dependencies
 
 - Same idea as `package.json`, applied to your machine
 - `Brewfile`: CLIs (`brew`), GUI apps and browsers (`cask`), App Store (`mas`)
@@ -163,52 +161,68 @@ ______________________________________________________________________
 - SDKs and runtimes: `mise` or `asdf`
 - Even macOS configs (Dock, key repeat, Finder) can be versioned
 
-## 15. Onboarding a new machine
+## 14. Onboarding a new machine
 
 - 1Password (setup ssh agent )
 - `git clone …`
 - Run your install command (`./install.sh` or `make install` or whatever fits your taste)
 - Xcode CommandLineTools → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
 - The same repo can set up servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
-- Demo: Overview my setup (`~/dotfiles`)
 
-## 16. Call to action
+## 15. Call to action
 
 - "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
 
 ______________________________________________________________________
 
-## 17. The same idea for coding agents (opencode)
+## 16. The same idea for coding agents (opencode)
 
+- Harness: the tool that runs the model with your files, shell and config (opencode, Claude Code, Codex)
+  - not a new idea: pre-commit hooks, CI/CD pipelines and DevOps practices have harnessed humans to quality standards for years. Coding agents get the same treatment
+- Skill: a folder with a `SKILL.md` (plus optional scripts), loaded on demand for a task
 - opencode follows XDG (back to slide 3). Global config in `~/.config/opencode/`:
-  - `opencode.json`: model, permissions, MCP servers (`mcp`), plugins (`plugin`)
+  - `opencode.json`: model, `permissions`, MCP servers (`mcp.servers`), `plugins`
   - `AGENTS.md`: global instructions
-  - `agent/`, `command/`: custom agents and slash commands
+  - `agents/`, `commands/`, `skills/`: custom agents, slash commands, skills
 - All text, so one more Stow package: `opencode/.config/opencode/...`
 - Brewfile installs the CLI
 - Never commit credentials: auth lives under `~/.local/share/opencode/`
 
-## 18. Third-party skills and plugins
+## 17. Third-party skills and plugins
 
-- Treat as dependencies: declared in `opencode.json`, pinned, installed by bootstrap
-- Extra skill sources (team folders, URLs) via the `skills` array in `opencode.json`
-- Per-skill permissions: `allow`, `ask`, `deny` (e.g. `"experimental-*": "ask"`)
+- Treat as dependencies: declared in config, pinned, installed by bootstrap
 - Review before installing: instructions plus scripts running with your permissions
+- Gate what you don't trust: most harnesses let a skill run as allow, ask, or deny
 
-## 19. `.agents`: write once, use in any harness
+## 18. `.agents`: write once, use in any harness
 
 - SKILL.md is an open standard
 - opencode reads `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills`
 - Codex reads `.agents/skills` from the working directory up to the repo root, and `~/.agents/skills`
-- Cursor reads `.agents/skills` and `~/.agents/skills`
-- Keep your skills in `~/.agents/skills/` (one Stow package), not a tool-specific folder. Switching or mixing harnesses costs nothing.
-- `AGENTS.md` does the same for instructions
+- Keep your skills in `~/.agents/skills/` (one Stow package), not a tool-specific folder. Switching or mixing harnesses gets cheap.
+- `AGENTS.md` does the same for instructions, at repo root. Global location differs per tool; one Stow package can symlink it into each
+  - `AGENTS.md` is standing guidance (checks to run before merging), a skill is a workflow invoked for a task
 - Caveat: same files does not mean same interpretation. Test each skill in every harness you use.
+  - techniques: evals per harness, and moving steps into deterministic scripts the skill calls
 
-## 20. Our own skills
+## 19. Our own skills
 
 - `write-user-story`: role, goal, value, INVEST check, Given/When/Then acceptance criteria
-- `write-adr`: context, options, trade-offs, decision, consequences, in the team template
-- Fit trunk-based development: output is a ticket or a doc, not a branch
-- Versioned in the repo, shared through a team skills repo
+- `write-adr`: draft of context, options, trade-offs, consequences, for team review
+- Trunk-based development: the defaults assume feature branches
+  - models, public skills and harnesses lean toward branch, worktree, PR (e.g. superpowers `using-git-worktrees`, `finishing-a-development-branch`)
+  - override in layers: `AGENTS.md` asks, harness permissions and hooks enforce, git hooks enforce for everyone
+  - prefer deterministic over instructions: when a rule can be a script, test, static analysis check or git hook, make it one
+- Where skills live: client-specific in the client repo, generic workflows in a shared team skills repo
+- Demo: tour `agents-dotfiles` (skills, AGENTS.md, hooks, tests), then `write-user-story` on a rough idea
+  - https://github.com/leonardobazico/agents-dotfiles
 - Closing line: "Dotfiles are meant to be forked. So are workflows."
+
+______________________________________________________________________
+
+## References
+
+- Unix users shared rc files on mailing lists and Usenet for decades
+- Zach Holman's dotfiles: https://github.com/holman/dotfiles
+- 2012: dotfiles.github.io, the unofficial guide to dotfiles on GitHub: https://dotfiles.github.io
+- Rob Pike, "A lesson in shortcuts" (archived): https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
