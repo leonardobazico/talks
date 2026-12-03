@@ -18,6 +18,8 @@ Each talk is a responsive landing page built by Vite from `talks/<slug>/talk.md`
   hand-rolling rule lists that duplicate it.
 - Talk text is plain Markdown. HTML appears only as directive comments (`<!-- motion: ... -->`), and only on sections
   that need motion or layout.
+- Code blocks are styled by type, read from the fence language (Shiki adds `language-<lang>`). Shell snippets (`sh`,
+  `bash`, `zsh`, `console`) render as a terminal; programming languages (`java`, `ts`, ...) render as an editor.
 - Motion respects `prefers-reduced-motion` and degrades to static content where scroll-driven animations are
   unsupported.
 - `*.md` is formatted by mdformat through pre-commit, never by Prettier.
