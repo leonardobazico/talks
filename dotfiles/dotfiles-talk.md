@@ -1,9 +1,7 @@
 # Dotfiles: your setup as code
 
-<!-- Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based development. -->
-
-- "Who has pasted a line into `.zshrc` from some install instructions and never looked at it again?"
-- "If your laptop died today, how long until you're productive again?"
+- Who has pasted a line into `.zshrc` from some install instructions and never looked at it again?
+- If your laptop died today, how long until you're productive again?
 
 ______________________________________________________________________
 
@@ -13,7 +11,7 @@ ______________________________________________________________________
   - Programs do one job, and do it well (modularity)
   - Interfaces are text: transparent and interoperable
   - Everything is a file or a data stream: processes, devices, **config**
-- Bridge to the talk: your environment is text files, so `git`, `diff`, `grep` and `ln` work on it
+- Your environment is text files, so `git`, `diff`, `grep` and `ln` work on it
   - Diffable, reviewable, versioned. Git history explains why each line exists
 
 ## 2. What a dotfile is
@@ -157,7 +155,7 @@ $ zsh -l
 
 ## 13. Call to action
 
-- "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
+- Start today: `git init`, add `.zshrc`, `brew bundle dump`, push.
 
 ______________________________________________________________________
 
@@ -202,7 +200,7 @@ ______________________________________________________________________
 - Where skills live: client-specific in the client repo, generic workflows in a shared team skills repo
 - Demo: tour `agents-dotfiles` (skills, AGENTS.md, hooks, tests), then `write-user-story` on a rough idea
   - https://github.com/leonardobazico/agents-dotfiles
-- Closing line: "Dotfiles are meant to be forked. So are workflows."
+- Dotfiles are meant to be forked. So are workflows.
 
 ______________________________________________________________________
 
