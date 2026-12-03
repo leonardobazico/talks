@@ -1,4 +1,5 @@
-const RESERVED_IDS = ['main']
+const RESERVED_IDS = ['main', 'footnote-label']
+const FOOTNOTE_ID_PREFIX = 'user-content-'
 
 export function createSlugger(): (text: string) => string {
   const usedIds = new Set(RESERVED_IDS)
@@ -14,6 +15,7 @@ function slugify(text: string): string {
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')
     .replaceAll(/^-|-$/g, '')
+  if (slug.startsWith(FOOTNOTE_ID_PREFIX)) return `section-${slug}`
   return slug || 'section'
 }
 

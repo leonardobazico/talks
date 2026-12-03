@@ -28,7 +28,7 @@ export function renderDocument(meta: { title: string; description: string }, hea
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <main id="main">${body}</main>
+    <main id="main" tabindex="-1">${body}</main>
   </body>
 </html>
 `

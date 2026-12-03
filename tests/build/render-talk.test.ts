@@ -20,6 +20,23 @@ test('section id uses inline code text', async () => {
   expect(html).toContain('<section id="linking-into-home"><h2')
 })
 
+test('section ids are unique slugs of the heading text', async () => {
+  const { html } = await renderTalk(talk('## Demo\n\n## Demo\n\n## Main\n\n## **Bold** and *italic*\n'), 'a.md')
+  expect(html.match(/<section id="[^"]+"/g)).toEqual([
+    '<section id="demo"',
+    '<section id="demo-2"',
+    '<section id="main-2"',
+    '<section id="bold-and-italic"',
+  ])
+})
+
+test('section ids never collide with footnote ids', async () => {
+  const { html } = await renderTalk(talk('## User content fn 1\n\nText.[^1]\n\n[^1]: Note.\n'), 'a.md')
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])
+  expect(ids).toContain('user-content-fn-1')
+  expect(ids).toHaveLength(new Set(ids).size)
+})
+
 test('keeps content before the first h2 outside sections', async () => {
   const { html } = await renderTalk(talk('# T\n\nintro\n\n## One\n'), 'a.md')
   expect(html).toMatch(/^<h1[^>]*>T<\/h1>\s*<p>intro<\/p>\s*<section id="one">/)

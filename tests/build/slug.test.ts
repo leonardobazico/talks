@@ -28,3 +28,14 @@ test('main is reserved for the skip link target', () => {
   const slug = createSlugger()
   expect(slug('Main')).toBe('main-2')
 })
+
+test('a literal suffixed heading before repeats pushes the repeat past it', () => {
+  const slug = createSlugger()
+  expect([slug('Demo 2'), slug('Demo'), slug('Demo')]).toEqual(['demo-2', 'demo', 'demo-3'])
+})
+
+test('footnote ids are reserved', () => {
+  const slug = createSlugger()
+  expect(slug('Footnote label')).toBe('footnote-label-2')
+  expect(slug('User content fn 1')).not.toMatch(/^user-content-/)
+})

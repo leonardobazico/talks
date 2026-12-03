@@ -9,7 +9,7 @@ export interface TalkSummary {
 export function renderIndex(talks: TalkSummary[]): string {
   const items = talks.map(
     (talk) =>
-      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)} <code>${talk.slug}</code></a><p>${escapeHtml(talk.description)}</p></li>`,
+      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)} <code>${escapeHtml(talk.slug)}</code></a><p>${escapeHtml(talk.description)}</p></li>`,
   )
   const body = `<h1>Talks</h1>
       <ul>

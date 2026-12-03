@@ -56,10 +56,13 @@ test('full talk bundles its theme into the emitted css', () => {
 
 const SKIP_LINK = '<a class="skip-link" href="#main">Skip to content</a>'
 
-test('talk page and index start with a skip link to one main landmark', () => {
+test('talk page and index start with a skip link to one focusable main landmark', () => {
   for (const html of [readOutput('talks/full/index.html'), readOutput('index.html')]) {
     expect(html).toMatch(new RegExp(`<body>\\s*${SKIP_LINK}`))
-    expect(html.match(/<main\b[^>]*>/g)).toEqual(['<main id="main">'])
+    const mainTags = html.match(/<main\b[^>]*>/g) ?? []
+    expect(mainTags).toHaveLength(1)
+    expect(mainTags[0]).toMatch(/\sid="main"[\s>]/)
+    expect(mainTags[0]).toMatch(/\stabindex="-1"[\s>]/)
   }
 })
 
