@@ -89,6 +89,9 @@ The fence above names its block with `title="..."` after the language; the build
 A fence title is the only way to name a code block. GitHub's Markdown view ignores it, so the name shows only in built
 pages.
 
+The build also marks lines inside two fence languages: `console` fences tag each `$ ` command line and each output
+line, and `ini` fences tag sections, keys, `=`, and values, so a talk's CSS can color them apart.
+
 Styling is plain CSS by preference. SCSS is allowed only where it makes styles DRY, and a style library only with a
 written justification of what plain CSS or SCSS cannot do.
 

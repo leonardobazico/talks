@@ -155,3 +155,29 @@ test('malformed fence meta fails with file and line', async () => {
     /^a\.md:6 code fence meta/,
   )
 })
+
+const lineContaining = (html: string, text: string) => html.split('\n').find((line) => line.includes(`>${text}<`))
+
+test('console command lines and output lines get classes', async () => {
+  const { html } = await renderTalk(talk('```console\n$ zsh -l\n.zshenv\n```\n'), 'a.md')
+  expect(html).toContain(
+    '<span class="line console-command-line"><span class="console-prompt">$</span> <span class="console-command">zsh -l</span></span>',
+  )
+  const outputLine = lineContaining(html, '.zshenv')
+  expect(outputLine).toContain('class="line console-output"')
+  expect(outputLine).not.toContain('style=')
+})
+
+test('ini lines get section, key, equals, and value spans', async () => {
+  const { html } = await renderTalk(talk('```ini\n[user]\n  name = Your Name\n```\n'), 'a.md')
+  expect(html).toContain('<span class="ini-section">[user]</span>')
+  expect(html).toContain(
+    '<span class="ini-key">name</span><span class="ini-equals"> = </span><span class="ini-value">Your Name</span>',
+  )
+})
+
+test('other languages get no console or ini classes', async () => {
+  const { html } = await renderTalk(talk('```ts\nconst a = 1\n```\n'), 'a.md')
+  expect(html).not.toContain('console-')
+  expect(html).not.toContain('ini-')
+})

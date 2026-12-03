@@ -1,0 +1,47 @@
+h1 {
+  font-size: 1.6em;
+  line-height: 1.35;
+}
+
+h2 {
+  font-size: max(1.3em, 18.66px);
+  line-height: 1.45;
+}
+
+.prompt {
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+h1 .prompt {
+  margin-inline-end: 2ch;
+}
+
+.prompt-arrow {
+  color: var(--term-text-ansi-2);
+}
+
+.prompt-dir {
+  color: var(--term-text-ansi-6);
+}
+
+.prompt-git {
+  color: var(--term-text-ansi-4);
+}
+
+.prompt-branch {
+  color: var(--term-ansi-1);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

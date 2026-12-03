@@ -13,6 +13,8 @@ import { rehypeCodeCaptions } from './rehype-code-captions'
 import { rehypeScrollableTables } from './rehype-scrollable-tables'
 import { remarkFenceMeta } from './remark-fence-meta'
 import { remarkSections } from './remark-sections'
+import { transformerConsoleLines } from './shiki-console'
+import { transformerIniTokens } from './shiki-ini'
 
 interface TalkFrontmatter {
   title: string
@@ -56,7 +58,7 @@ export async function renderTalk(markdown: string, file: string): Promise<Render
       theme: codeTheme,
       addLanguageClass: true,
       parseMetaString: (meta) => parseFenceMeta(meta, 'fence'),
-      transformers: [fenceDataAttributes],
+      transformers: [fenceDataAttributes, transformerConsoleLines(), transformerIniTokens()],
     })
     .use(rehypeCodeCaptions)
     .use(rehypeStringify)

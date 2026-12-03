@@ -15,7 +15,9 @@ export const PAGES: readonly TalkPage[] = [
   { name: 'classic', path: '/talks/dotfiles-classic/', heading: 'Dotfiles: your setup as code', wrapsCode: true },
 ]
 
+export const TERMINAL_PAGES = PAGES.filter(({ wrapsCode }) => wrapsCode)
+
 export const openPage = async (page: Page, { path, heading }: TalkPage) => {
   await page.goto(path)
-  await expect(page.locator('h1')).toHaveText(heading)
+  await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
 }

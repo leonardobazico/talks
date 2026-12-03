@@ -1,0 +1,75 @@
+ul {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+ul > li {
+  position: relative;
+  padding-inline-start: 2.2ch;
+}
+
+ul > li::before {
+  content: '' / '';
+  position: absolute;
+  inset-block-start: 0.62em;
+  inset-inline-start: 0.2ch;
+  inline-size: 0.42em;
+  block-size: 0.42em;
+  border-radius: 1px;
+  background-color: var(--term-ansi-15);
+}
+
+ul ul > li::before {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--term-ansi-15);
+}
+
+li + li,
+li > :is(ul, ol) {
+  margin-block-start: 0.5em;
+}
+
+.label {
+  font-weight: 700;
+  color: var(--term-ansi-0);
+}
+
+.callout-error {
+  position: relative;
+}
+
+.callout-error::before,
+ul > li.callout-error::before {
+  content: '➜' / '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  box-shadow: none;
+  color: var(--term-ansi-1);
+  font-weight: 700;
+}
+
+p.callout-error {
+  padding-inline-start: 2.2ch;
+}
+
+.callout-error .label {
+  color: var(--term-ansi-1);
+}
+
+hr {
+  inline-size: min(28ch, 40%);
+  margin: var(--space-l) auto;
+  border: 0;
+  border-block-start: 1px dashed var(--term-ansi-15);
+}
+
+:not(pre) > code {
+  padding: 0.05em 0.5ch;
+  border-radius: 3px;
+  background: var(--term-selection);
+  color: var(--term-ansi-0);
+}

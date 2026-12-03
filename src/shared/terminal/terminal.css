@@ -1,4 +1,7 @@
 @import url('./palette.css');
+@import url('./prompt.css');
+@import url('./lists.css');
+@import url('./bat.css');
 
 :root {
   color-scheme: light;
@@ -13,6 +16,8 @@
   --font-body: var(--term-font);
   --font-heading: var(--term-font);
   --font-code: var(--term-font);
+
+  --measure: 90ch;
 }
 
 body {
@@ -34,7 +39,12 @@ a {
   color: var(--term-selected-text);
 }
 
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+}
+
+.title-row > h1 {
+  margin-block-end: var(--space-s);
 }

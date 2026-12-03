@@ -1,0 +1,130 @@
+:root {
+  --shiki-foreground: var(--term-foreground);
+  --shiki-background: transparent;
+  --shiki-token-comment: var(--term-text-ansi-7);
+  --shiki-token-keyword: var(--term-text-ansi-4);
+  --shiki-token-string: var(--term-text-ansi-2);
+  --shiki-token-constant: var(--term-text-ansi-3);
+  --shiki-token-function: var(--term-text-ansi-4);
+  --shiki-token-parameter: var(--term-foreground);
+  --shiki-token-punctuation: var(--term-text-ansi-7);
+  --shiki-token-string-expression: var(--term-text-ansi-2);
+  --shiki-token-link: var(--term-text-link);
+
+  --bat-gutter: 6ch;
+  --bat-rule: var(--term-ansi-7);
+  --bat-pad: 1ch;
+  --bat-hang: 2ch;
+}
+
+figure.code-block,
+pre:not(figure.code-block pre) {
+  border-block: 1px solid var(--bat-rule);
+}
+
+figure.code-block {
+  font-size: 0.9em;
+}
+
+figure.code-block figcaption,
+pre {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(var(--bat-gutter) - 1px),
+    var(--bat-rule) calc(var(--bat-gutter) - 1px) var(--bat-gutter),
+    transparent var(--bat-gutter)
+  );
+}
+
+figure.code-block figcaption,
+pre:not([data-title])::before {
+  display: block;
+  padding-block: 0.4rem;
+  padding-inline-start: calc(var(--bat-gutter) + var(--bat-pad));
+  border-block-end: 1px solid var(--bat-rule);
+  color: var(--term-foreground);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+figure.code-block figcaption::before {
+  content: 'File: ' / '';
+  color: var(--term-text-ansi-7);
+  font-weight: 400;
+}
+
+pre:not([data-title])::before {
+  content: attr(data-language) / '';
+  color: var(--term-text-ansi-7);
+  font-weight: 400;
+}
+
+pre {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre:not(figure.code-block pre) {
+  font-size: 0.9em;
+}
+
+pre code {
+  display: grid;
+  padding-block: 0.4rem;
+  font-size: 1em;
+  counter-reset: line;
+}
+
+pre .line {
+  position: relative;
+  min-block-size: 1lh;
+  padding-inline: calc(var(--bat-gutter) + var(--bat-pad) + var(--bat-hang)) var(--bat-pad);
+  text-indent: calc(var(--bat-hang) * -1);
+  counter-increment: line;
+}
+
+pre .line::before {
+  content: counter(line) / '';
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: calc(var(--bat-gutter) - 2ch);
+  color: var(--term-text-ansi-7);
+  text-align: end;
+  text-indent: 0;
+  user-select: none;
+}
+
+.console-prompt {
+  color: var(--term-text-ansi-2);
+  font-weight: 700;
+}
+
+.console-command {
+  color: var(--term-foreground);
+  font-weight: 700;
+}
+
+.console-output {
+  color: var(--term-text-ansi-7);
+}
+
+.ini-section {
+  color: var(--term-text-ansi-3);
+  font-weight: 700;
+}
+
+.ini-key {
+  color: var(--term-text-ansi-4);
+}
+
+.ini-equals {
+  color: var(--term-text-ansi-7);
+}
+
+.ini-value {
+  color: var(--term-text-ansi-2);
+}
