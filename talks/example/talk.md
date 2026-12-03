@@ -72,7 +72,7 @@ HTML is not allowed anywhere else in talk text. Keep talks plain Markdown.
 Shared tokens are CSS custom properties on `:root`. A talk's `theme.css` overrides them inside the `talk` cascade
 layer, so it always wins without specificity fights:
 
-```css
+```css title="theme.css"
 @layer talk {
   :root {
     --color-accent: light-dark(#b3261e, #ffb4ab);
@@ -80,6 +80,10 @@ layer, so it always wins without specificity fights:
   }
 }
 ```
+
+The fence above names its block with `title="..."` after the language; the build renders it as the block's caption.
+A fence title is the only way to name a code block. GitHub's Markdown view ignores it, so the name shows only in built
+pages.
 
 The layer order is reset, tokens, base, layout, motion, talk. The page shell declares it inline before any
 stylesheet, so bundling order cannot change it.

@@ -122,3 +122,31 @@ test('wraps tables in a keyboard-scrollable region', async () => {
   const { html } = await renderTalk(talk('| a | b |\n| - | - |\n| 1 | 2 |\n'), 'a.md')
   expect(html).toContain('<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>')
 })
+
+test('titled fence renders a caption and data attributes', async () => {
+  const { html } = await renderTalk(talk('```ini title="~/code/<CLIENT FAKE NAME>/.gitconfig"\n[user]\n```\n'), 'a.md')
+  expect(html).toContain(
+    '<figure class="code-block"><figcaption>~/code/&#x3C;CLIENT FAKE NAME>/.gitconfig</figcaption><pre',
+  )
+  expect(html).toMatch(/<pre[^>]*data-language="ini"/)
+  expect(html).toContain('data-title="~/code/<CLIENT FAKE NAME>/.gitconfig"')
+})
+
+test('untitled fence has a language but no caption', async () => {
+  const { html } = await renderTalk(talk('```sh\nls\n```\n'), 'a.md')
+  expect(html).toMatch(/<pre[^>]*data-language="sh"/)
+  expect(html).not.toContain('<figure')
+  expect(html).not.toContain('data-title')
+})
+
+test('titled fence in an unsupported language keeps its caption', async () => {
+  const { html } = await renderTalk(talk('```nosuchlang title="notes.txt"\nhello\n```\n'), 'a.md')
+  expect(html).toContain('<figure class="code-block"><figcaption>notes.txt</figcaption><pre')
+  expect(html).toMatch(/<pre[^>]*data-language="nosuchlang"/)
+})
+
+test('malformed fence meta fails with file and line', async () => {
+  await expect(renderTalk(talk('```ini title=~/.gitconfig\n[user]\n```\n'), 'a.md')).rejects.toThrow(
+    /^a\.md:6 code fence meta/,
+  )
+})

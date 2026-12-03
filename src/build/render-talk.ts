@@ -4,11 +4,14 @@ import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
-import { createCssVariablesTheme } from 'shiki'
+import { createCssVariablesTheme, type ShikiTransformer } from 'shiki'
 import { unified } from 'unified'
 
 import { TalkError } from './directive'
+import { parseFenceMeta } from './fence-meta'
+import { rehypeCodeCaptions } from './rehype-code-captions'
 import { rehypeScrollableTables } from './rehype-scrollable-tables'
+import { remarkFenceMeta } from './remark-fence-meta'
 import { remarkSections } from './remark-sections'
 
 interface TalkFrontmatter {
@@ -23,6 +26,16 @@ export interface RenderedTalk {
 
 const codeTheme = createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--shiki-' })
 
+const fenceDataAttributes: ShikiTransformer = {
+  pre(node) {
+    node.properties.dataLanguage = this.options.lang
+    const title = this.options.meta?.title
+    if (typeof title !== 'string') return
+    delete node.properties.title
+    node.properties.dataTitle = title
+  },
+}
+
 export function readTalkFrontmatter(markdown: string, file: string): TalkFrontmatter {
   return validateFrontmatter(parseFrontmatter(markdown, file).data, file)
 }
@@ -36,9 +49,16 @@ export async function renderTalk(markdown: string, file: string): Promise<Render
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkSections, { file, lineOffset })
+    .use(remarkFenceMeta, { file, lineOffset })
     .use(remarkRehype)
     .use(rehypeScrollableTables)
-    .use(rehypeShiki, { theme: codeTheme, addLanguageClass: true })
+    .use(rehypeShiki, {
+      theme: codeTheme,
+      addLanguageClass: true,
+      parseMetaString: (meta) => parseFenceMeta(meta, 'fence'),
+      transformers: [fenceDataAttributes],
+    })
+    .use(rehypeCodeCaptions)
     .use(rehypeStringify)
     .process(content)
 
