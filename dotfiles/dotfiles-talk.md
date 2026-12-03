@@ -120,22 +120,16 @@ $ zsh -l
   1. If you happen to be sharing your screen, you don't need to worry about folder name
   1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
 
-## 9. Where the repo idea came from
-
-- 2010: Zach Holman, "Dotfiles Are Meant to Be Forked". He had forked Ryan Bates' dotfiles first.
-  - https://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/
-- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly
-  - https://missing.csail.mit.edu/2019/dotfiles
-
-## 10. Why bother
+## 9. Why bother
 
 - Recovery, reproducibility, consistency across machines
+- Not my idea: engineers have versioned and shared dotfiles for decades
 - Learning: reading other engineers' dotfiles is underrated
   1. Understand your own shell
   1. Less time on your own setup
   1. A pattern to standardize team onboarding
 
-## 11. Good practices
+## 10. Good practices
 
 - No secrets in the repo: git-ignored `.zshrc.local`, 1Password CLI, fnox
 - Comment the why, not the what, if possible extract
@@ -144,7 +138,7 @@ $ zsh -l
 - Adopt others' ideas one piece at a time, never fork blindly
   - it's your setup, you should understand it
 
-## 12. Linking files into `$HOME`: Stow
+## 11. Linking files into `$HOME`: Stow
 
 - `ln -s` is one file at a time, by hand. `stow zsh` links a whole package by mirroring its tree into `$HOME`.
 - Stow refuses to overwrite real files. `ln -sf` overwrites silently.
@@ -153,7 +147,7 @@ $ zsh -l
 - Idempotent, fits a bootstrap script
 - Alternatives: bare repo, chezmoi, yadm
 
-## 13. Software as dependencies
+## 12. Software as dependencies
 
 - Same idea as `package.json`, applied to your machine
 - `Brewfile`: CLIs (`brew`), GUI apps and browsers (`cask`), App Store (`mas`)
@@ -161,7 +155,7 @@ $ zsh -l
 - SDKs and runtimes: `mise` or `asdf`
 - Even macOS configs (Dock, key repeat, Finder) can be versioned
 
-## 14. Onboarding a new machine
+## 13. Onboarding a new machine
 
 - 1Password (setup ssh agent )
 - `git clone …`
@@ -169,13 +163,13 @@ $ zsh -l
 - Xcode CommandLineTools → Homebrew → `brew bundle` → `stow` → runtimes → macOS defaults
 - The same repo can set up servers, VMs, devcontainers. GitHub Codespaces can apply your dotfiles repo automatically.
 
-## 15. Call to action
+## 14. Call to action
 
 - "Start today: `git init`, add `.zshrc`, `brew bundle dump`, push."
 
 ______________________________________________________________________
 
-## 16. The same idea for coding agents (opencode)
+## 15. The same idea for coding agents (opencode)
 
 - Harness: the tool that runs the model with your files, shell and config (opencode, Claude Code, Codex)
   - not a new idea: pre-commit hooks, CI/CD pipelines and DevOps practices have harnessed humans to quality standards for years. Coding agents get the same treatment
@@ -188,13 +182,13 @@ ______________________________________________________________________
 - Brewfile installs the CLI
 - Never commit credentials: auth lives under `~/.local/share/opencode/`
 
-## 17. Third-party skills and plugins
+## 16. Third-party skills and plugins
 
 - Treat as dependencies: declared in config, pinned, installed by bootstrap
 - Review before installing: instructions plus scripts running with your permissions
 - Gate what you don't trust: most harnesses let a skill run as allow, ask, or deny
 
-## 18. `.agents`: write once, use in any harness
+## 17. `.agents`: write once, use in any harness
 
 - SKILL.md is an open standard
 - opencode reads `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills`
@@ -205,7 +199,7 @@ ______________________________________________________________________
 - Caveat: same files does not mean same interpretation. Test each skill in every harness you use.
   - techniques: evals per harness, and moving steps into deterministic scripts the skill calls
 
-## 19. Our own skills
+## 18. Our own skills
 
 - `write-user-story`: role, goal, value, INVEST check, Given/When/Then acceptance criteria
 - `write-adr`: draft of context, options, trade-offs, consequences, for team review
@@ -223,6 +217,10 @@ ______________________________________________________________________
 ## References
 
 - Unix users shared rc files on mailing lists and Usenet for decades
-- Zach Holman's dotfiles: https://github.com/holman/dotfiles
+- 2010: Zach Holman, "Dotfiles Are Meant to Be Forked". He had forked Ryan Bates' dotfiles first.
+  - https://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/
+  - https://github.com/holman/dotfiles
 - 2012: dotfiles.github.io, the unofficial guide to dotfiles on GitHub: https://dotfiles.github.io
 - Rob Pike, "A lesson in shortcuts" (archived): https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
+- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly
+  - https://missing.csail.mit.edu/2019/dotfiles
