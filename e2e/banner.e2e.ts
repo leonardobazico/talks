@@ -1,7 +1,6 @@
-import type { Page } from '@playwright/test'
-
 import { expect, test } from '@playwright/test'
 
+import { expectBannerToFit, pixelCodeFaces } from './banner'
 import { openPage, TERMINAL_PAGES } from './pages'
 import { FOREGROUND, GREEN } from './terminal-style'
 
@@ -10,35 +9,6 @@ const VIEWPORTS = [
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
 ]
-
-const measureBanner = (page: Page) =>
-  page.evaluate(() => {
-    const box = (selector: string) => {
-      const element = document.querySelector<HTMLElement>(selector)
-      if (!element) throw new Error(`missing ${selector}`)
-      const { left, right, height } = element.getBoundingClientRect()
-      return { left, right, height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) }
-    }
-    const { scrollWidth, clientWidth } = document.documentElement
-    return {
-      column: box('header.title-row > .prompt-line'),
-      title: box('.banner-title'),
-      subtitle: box('.banner-subtitle'),
-      overflow: scrollWidth - clientWidth,
-    }
-  })
-
-const expectBannerToFit = async (page: Page) => {
-  const { column, title, subtitle, overflow } = await measureBanner(page)
-
-  for (const line of [title, subtitle]) {
-    expect(line.height).toBeLessThan(line.lineHeight * 1.5)
-    expect(line.left).toBeGreaterThanOrEqual(column.left)
-    expect(line.right).toBeLessThanOrEqual(column.right)
-  }
-  expect(Math.abs(subtitle.right - title.right)).toBeLessThanOrEqual(2)
-  expect(overflow).toBeLessThanOrEqual(0)
-}
 
 for (const talkPage of TERMINAL_PAGES) {
   test.describe(`${talkPage.name} title banner`, () => {
@@ -53,23 +23,22 @@ for (const talkPage of TERMINAL_PAGES) {
       expect((await title.locator('.banner-separator').boundingBox())?.width).toBe(0)
     })
 
-    test('uses the Pixel Code font without ligatures', async ({ page }) => {
+    test('uses the loaded Pixel Code bold face without ligatures', async ({ page }) => {
       await openPage(page, talkPage)
 
-      const fonts = await page
-        .locator('.banner-title, .banner-subtitle')
-        .evaluateAll((elements) => elements.map((element) => getComputedStyle(element)))
-      const loaded = await page.evaluate(async () => {
-        await document.fonts.ready
-        return document.fonts.check('bold 16px "Pixel Code"')
-      })
+      const fonts = await page.locator('.banner-title, .banner-subtitle').evaluateAll((elements) =>
+        elements.map((element) => {
+          const { fontFamily, fontVariantLigatures } = getComputedStyle(element)
+          return { fontFamily, fontVariantLigatures }
+        }),
+      )
 
       expect(fonts).toHaveLength(2)
       for (const { fontFamily, fontVariantLigatures } of fonts) {
         expect(fontFamily).toMatch(/^"Pixel Code"/)
         expect(fontVariantLigatures).toBe('none')
       }
-      expect(loaded).toBe(true)
+      expect(await pixelCodeFaces(page)).toContainEqual({ weight: '700', status: 'loaded' })
     })
 
     test('colors the banner green and lowercase, and the subtitle in the foreground', async ({ page }) => {
@@ -96,11 +65,18 @@ for (const talkPage of TERMINAL_PAGES) {
     }
 
     test('both banner lines still fit when the font fails to load', async ({ page }) => {
-      await page.route('**/*.woff2', (route) => route.abort())
+      const blockedFonts: string[] = []
+      await page.route('**/*.woff2', (route) => {
+        blockedFonts.push(route.request().url())
+        return route.abort()
+      })
       await page.setViewportSize({ width: 1280, height: 720 })
       await openPage(page, talkPage)
-      await page.evaluate(() => document.fonts.ready)
 
+      const faces = await pixelCodeFaces(page)
+
+      expect(blockedFonts).toContainEqual(expect.stringMatching(/PixelCode-Bold-[\w-]+\.woff2$/))
+      expect(faces).not.toContainEqual(expect.objectContaining({ status: 'loaded' }))
       await expectBannerToFit(page)
     })
 

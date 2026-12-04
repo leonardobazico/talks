@@ -25,7 +25,11 @@
   font-size: 0;
 }
 
+/* Each line is capped so --banner-chars glyphs fit --banner-column (the reading column, 100cqi of the title row
+   unless a theme sets it). Pixel Code advances 2/3 em per glyph; the char widths below add a little slack. */
 :is(.banner-title, .banner-subtitle) {
+  --banner-fit: calc(var(--banner-column, 100cqi) / (var(--banner-chars, 1) * var(--banner-char-width)));
+
   font-family: 'Pixel Code', var(--term-font);
   font-weight: 700;
   font-variant-ligatures: none;
@@ -33,7 +37,9 @@
 }
 
 .banner-title {
-  font-size: min(clamp(4.2rem, 7.2vw, 8.6rem), 17cqi);
+  --banner-char-width: 0.7;
+
+  font-size: min(clamp(4.2rem, 7.2vw, 8.6rem), var(--banner-fit));
   color: var(--term-text-ansi-2);
   text-transform: lowercase;
 }
@@ -41,7 +47,9 @@
 .banner-subtitle {
   display: block;
   margin-block-start: 0.4em;
-  font-size: min(clamp(1.15rem, 1.6vw, 1.9rem), 7cqi);
+  --banner-char-width: 0.75;
+
+  font-size: min(clamp(1.15rem, 1.6vw, 1.9rem), var(--banner-fit));
   color: var(--term-foreground);
   letter-spacing: 0.04em;
 }

@@ -67,6 +67,10 @@
       inset-inline: calc((100% - var(--blocks-column)) / 2 - var(--cursor-guide-bleed));
     }
 
+    .title-row {
+      --banner-column: var(--blocks-column);
+    }
+
     h2,
     .prompt-line {
       font-size: max(18.66px, min(1.3em, var(--blocks-column) / 40));

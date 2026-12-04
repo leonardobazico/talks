@@ -12,3 +12,5 @@ test('a title without a separator has no subtitle', () =>
   expect(splitTitle('Dotfiles')).toEqual({ banner: 'Dotfiles' }))
 
 test('trims around the separator', () => expect(splitTitle('  A :  b ')).toEqual({ banner: 'A', subtitle: 'b' }))
+
+test('an empty subtitle is omitted', () => expect(splitTitle('Dotfiles: ')).toEqual({ banner: 'Dotfiles' }))
