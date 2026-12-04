@@ -197,8 +197,8 @@ come from the mockup prompts and apply to every version.
   `Monaco, ui-monospace, Menlo, monospace` for all text. Each version's `theme.css` sets `color-scheme: light`.
 - **Rows.** The page is a column of rows: the title row (the `h1` plus the intro before the first `##`) and one row
   per section. Versions 1 and 2 use a centered reading column of about 90ch; version 3 sets its own grid.
-- **Title prompt.** The `h1` reads `➜  dotfiles git:(main)  Dotfiles: your setup as code` on one line: the prompt part
-  is decorative and hidden from assistive technology, the accessible name is the title only. No `✗` (clean branch).
+- **Title row.** Superseded by the title banner revision below (2026-12-04): the prompt line sits above the `h1`, and
+  the `h1` is a Pixel Code banner.
 - **Section prompt headings.** Each `h2` shows only the prompt line, never visible title text:
   `➜  dotfiles git:(<section-slug>)`, all bold, `➜` green, `dotfiles` cyan, `git:(` and `)` blue, the slug red, no
   `✗`. The prompt is hidden from assistive technology; the `h2` keeps its title text in a visually hidden span, so the
@@ -294,6 +294,33 @@ the middle; illustrations never sit behind or inside the reading column. Mockup:
   illustrations (deviation from the mockup: illustrations are generated at runtime like the prompt headings, and the
   page without JavaScript is the plain text page).
 - Frame-rate target: steady 60 fps on the speaker's MacBook at 1920x1080 while scrolling and while scenes build.
+
+### Revision 2026-12-04: title banner (all versions)
+
+Approved by the user after the mockups were updated (`78c1b18`; `docs/mockups/prompt-v1/p1-top-1920x1080.png`).
+
+- **Source.** The heading line stays `# Dotfiles: your setup as code` (user decision: split the existing line, no
+  frontmatter field). The opening questions are plain list items without quote marks (`ab3b513`).
+- **Split rule.** At runtime the terminal module splits the `h1` text at the first `: `: the part before is the banner
+  line, the rest the subtitle line, with the `: ` kept in a visually hidden span. The accessible name stays
+  `Dotfiles: your setup as code`. A heading without `: ` gets a banner and no subtitle.
+- **Title row, top to bottom.**
+  1. The prompt line `➜  dotfiles git:(main)`, styled like section prompts, decorative and hidden from assistive
+     technology, outside the `h1`. In versions 2 and 3 it is the title row's prompt line for the cursor guide and the
+     block cursor.
+  1. The banner `h1`: the banner line very large in `ansi-2` text green (`#00857c`), lowercased by CSS only; the
+     subtitle line below it, smaller, in foreground, right-aligned to the end of the banner line. Neither line wraps;
+     the banner scales with the viewport and both lines fit the reading column at 1280x720. It never animates.
+  1. The intro list (the two questions) centered as a block about 64ch wide, slightly larger than body text, with the
+     standard square markers.
+- **Font.** Pixel Code Bold (Qwerasd, SIL Open Font License 1.1), the official `woff2` from the v2.2 release
+  (`https://github.com/qwerasd205/PixelCode/releases/download/v2.2/woff2.zip`), self-hosted in
+  `src/shared/terminal/fonts/` with the license file beside it. Full font, not subset, so other talk titles keep every
+  glyph. Ligatures off; fallback is the monospace stack. A font file, not an npm dependency (user approved).
+- **Verification.** The `h1` accessible name is unchanged; banner and subtitle text split as above and use the Pixel
+  Code family; neither line wraps and the row does not overflow at 320, 1280, and 1920 widths; in versions 2 and 3 the
+  guide and cursor sit on the title row's prompt line; axe passes.
+- **Left to the builder.** Exact sizes and spacing, matched against the mockup render.
 
 ## Verification
 
