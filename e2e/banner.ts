@@ -15,7 +15,7 @@ export const openWithTitle = async (page: Page, path: string, title: string) => 
   await page.evaluate(() => document.fonts.ready)
 }
 
-const measureBanner = (page: Page) =>
+export const measureBanner = (page: Page) =>
   page.evaluate(() => {
     const textOf = (selector: string) => {
       const element = document.querySelector(selector)
@@ -23,7 +23,8 @@ const measureBanner = (page: Page) =>
       const range = document.createRange()
       range.selectNodeContents(element)
       const { left, right } = range.getBoundingClientRect()
-      return { left, right, lines: range.getClientRects().length }
+      const fontSize = parseFloat(getComputedStyle(element).fontSize)
+      return { left, right, fontSize, lines: range.getClientRects().length }
     }
     const column = document.querySelector('header.title-row > .prompt-line')?.getBoundingClientRect()
     if (!column) throw new Error('missing title prompt line')

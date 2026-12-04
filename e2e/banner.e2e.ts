@@ -64,20 +64,42 @@ for (const talkPage of TERMINAL_PAGES) {
       })
     }
 
-    test('both banner lines still fit when the font fails to load', async ({ page }) => {
-      const blockedFonts: string[] = []
-      await page.route('**/*.woff2', (route) => {
-        blockedFonts.push(route.request().url())
-        return route.abort()
+    for (const viewport of VIEWPORTS.slice(0, 2)) {
+      test(`both banner lines still fit when the font fails to load at ${viewport.width}x${viewport.height}`, async ({
+        page,
+      }) => {
+        const blockedFonts: string[] = []
+        await page.route('**/*.woff2', (route) => {
+          blockedFonts.push(route.request().url())
+          return route.abort()
+        })
+        await page.setViewportSize(viewport)
+        await openPage(page, talkPage)
+
+        const faces = await pixelCodeFaces(page)
+
+        expect(blockedFonts).toContainEqual(expect.stringMatching(/PixelCode-Bold-[\w-]+\.woff2$/))
+        expect(faces).not.toContainEqual(expect.objectContaining({ status: 'loaded' }))
+        await expectBannerToFit(page)
       })
-      await page.setViewportSize({ width: 1280, height: 720 })
-      await openPage(page, talkPage)
+    }
 
-      const faces = await pixelCodeFaces(page)
+    test('the subtitle doubles in device pixels at 200% zoom', async ({ browser, baseURL }) => {
+      const subtitleDevicePixels = async (width: number, height: number, deviceScaleFactor: number) => {
+        const context = await browser.newContext({ baseURL, viewport: { width, height }, deviceScaleFactor })
+        const page = await context.newPage()
+        await openPage(page, talkPage)
+        const size = await page
+          .locator('.banner-subtitle')
+          .evaluate((element) => parseFloat(getComputedStyle(element).fontSize) * devicePixelRatio)
+        await context.close()
+        return size
+      }
 
-      expect(blockedFonts).toContainEqual(expect.stringMatching(/PixelCode-Bold-[\w-]+\.woff2$/))
-      expect(faces).not.toContainEqual(expect.objectContaining({ status: 'loaded' }))
-      await expectBannerToFit(page)
+      const normal = await subtitleDevicePixels(1920, 1080, 1)
+      const zoomed = await subtitleDevicePixels(960, 540, 2)
+
+      expect(zoomed).toBeGreaterThanOrEqual(normal * 2)
     })
 
     test('the banner never animates', async ({ page }) => {

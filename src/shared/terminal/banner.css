@@ -17,6 +17,7 @@
   max-inline-size: 100%;
   line-height: 1;
   text-align: end;
+  text-wrap: balance;
 }
 
 /* Hidden inline, not with .visually-hidden: an absolutely positioned separator is block-level, and block
@@ -26,20 +27,21 @@
 }
 
 /* Each line is capped so --banner-chars glyphs fit --banner-column (the reading column, 100cqi of the title row
-   unless a theme sets it). Pixel Code advances 2/3 em per glyph; the char widths below add a little slack. */
+   unless a theme sets it). Pixel Code advances 2/3 em per glyph; the char widths below add a little slack.
+   Below a readable floor the line wraps instead of shrinking further. */
 :is(.banner-title, .banner-subtitle) {
   --banner-fit: calc(var(--banner-column, 100cqi) / (var(--banner-chars, 1) * var(--banner-char-width)));
 
   font-family: 'Pixel Code', var(--term-font);
   font-weight: 700;
   font-variant-ligatures: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .banner-title {
   --banner-char-width: 0.7;
 
-  font-size: min(clamp(4.2rem, 7.2vw, 8.6rem), var(--banner-fit));
+  font-size: max(1.5rem, min(clamp(4.2rem, 7.2vw, 8.6rem), var(--banner-fit)));
   color: var(--term-text-ansi-2);
   text-transform: lowercase;
 }
@@ -49,7 +51,7 @@
   margin-block-start: 0.4em;
   --banner-char-width: 0.75;
 
-  font-size: min(clamp(1.15rem, 1.6vw, 1.9rem), var(--banner-fit));
+  font-size: max(1rem, min(1.6rem, var(--banner-fit)));
   color: var(--term-foreground);
   letter-spacing: 0.04em;
 }
