@@ -1,11 +1,19 @@
 const TITLE_BRANCH = 'main'
 
 export function renderPrompts(directory: string): void {
-  document.querySelector('h1')?.prepend(createPrompt(directory, TITLE_BRANCH))
+  document.querySelector('h1')?.before(createPromptLine(directory))
   document.querySelectorAll<HTMLElement>('section[id] > h2').forEach((heading) => {
     const branch = heading.parentElement?.id ?? ''
     heading.replaceChildren(createPrompt(directory, branch), hideVisually(heading.childNodes))
   })
+}
+
+function createPromptLine(directory: string): HTMLElement {
+  const line = document.createElement('div')
+  line.className = 'prompt-line'
+  line.setAttribute('aria-hidden', 'true')
+  line.append(createPrompt(directory, TITLE_BRANCH))
+  return line
 }
 
 function createPrompt(directory: string, branch: string): HTMLElement {

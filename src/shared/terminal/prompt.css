@@ -3,7 +3,8 @@ h1 {
   line-height: 1.35;
 }
 
-h2 {
+h2,
+.prompt-line {
   font-size: max(1.3em, 18.66px);
   line-height: 1.45;
 }
@@ -12,10 +13,6 @@ h2 {
   font-weight: 700;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-h1 .prompt {
-  margin-inline-end: 2ch;
 }
 
 .prompt-arrow {

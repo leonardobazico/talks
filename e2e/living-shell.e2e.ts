@@ -11,7 +11,7 @@ import {
   outputOpacities,
 } from './living-shell'
 import { LIVING_PAGES, openPage } from './pages'
-import { sectionHeading } from './sections'
+import { expectOnlyActiveRow, expectScrollSettledOn, expectTitleRowActive, sectionHeading, titleRow } from './sections'
 
 const CURSOR_GUIDE = 'rgb(179, 236, 255)'
 
@@ -27,6 +27,14 @@ const cursorCoverage = (page: Page) =>
     return { coversPrompt: covers(promptBox), coversCursor: covers(cursor), promptLines: lineTops.size }
   })
 
+const titleGuideOffset = (page: Page) =>
+  page.evaluate(() => {
+    const guide = document.querySelector('.cursor-guide')?.getBoundingClientRect()
+    const promptLine = document.querySelector('main > header.title-row > .prompt-line')?.getBoundingClientRect()
+    if (!guide || !promptLine) throw new Error('cursor guide or title prompt line is missing')
+    return Math.abs((guide.top + guide.bottom) / 2 - (promptLine.top + promptLine.bottom) / 2)
+  })
+
 for (const talkPage of LIVING_PAGES) {
   test.describe(`${talkPage.name} living shell`, () => {
     test.beforeEach(async ({ page }) => {
@@ -39,7 +47,7 @@ for (const talkPage of LIVING_PAGES) {
       await expect(page.locator('.cursor-guide')).toHaveAttribute('aria-hidden', 'true')
       await expect(page.locator('.prompt-cursor')).toHaveCount(1)
       await expect(page.locator('.prompt-cursor')).toHaveAttribute('aria-hidden', 'true')
-      await expect(page.locator('main > [data-active] > :is(h1, h2) .prompt-cursor')).toHaveCount(1)
+      await expect(page.locator('main > [data-active] > :is(.prompt-line, h2) .prompt-cursor')).toHaveCount(1)
       expect(await page.locator('.cursor-guide').evaluate((guide) => getComputedStyle(guide).backgroundColor)).toBe(
         CURSOR_GUIDE,
       )
@@ -74,9 +82,9 @@ for (const talkPage of LIVING_PAGES) {
     test('no prompt line animates', async ({ page }) => {
       await page.keyboard.press('Space')
 
-      const animatedTargets = await page.locator('main :is(h1, h2)').evaluateAll((headings) =>
-        headings.flatMap((heading) =>
-          heading
+      const animatedTargets = await page.locator('main :is(.prompt-line, h1, h2)').evaluateAll((lines) =>
+        lines.flatMap((line) =>
+          line
             .getAnimations({ subtree: true })
             .map((animation) => (animation.effect as KeyframeEffect | null)?.target)
             .filter((target) => !target?.matches('.prompt-cursor')),
@@ -104,6 +112,28 @@ for (const talkPage of LIVING_PAGES) {
     })
   })
 
+  test.describe(`${talkPage.name} living shell back on the title row`, () => {
+    test.use({ viewport: { width: 1280, height: 720 } })
+
+    test('Shift+Space back to the title focuses the h1 and puts guide and cursor on its prompt line', async ({
+      page,
+    }) => {
+      await openPage(page, talkPage, '#2-what-a-dotfile-is')
+      const title = page.locator('main > header.title-row > h1')
+      await expectOnlyActiveRow(page, '2-what-a-dotfile-is')
+      await expectScrollSettledOn(page, '2-what-a-dotfile-is')
+
+      await page.keyboard.press('Shift+Space')
+      await page.keyboard.press('Shift+Space')
+
+      await expect(title).toBeFocused()
+      await expect(title).toBeInViewport()
+      await expectTitleRowActive(page)
+      await expect(titleRow(page).locator('> .prompt-line .prompt-cursor')).toHaveCount(1)
+      await expect.poll(() => titleGuideOffset(page)).toBeLessThanOrEqual(4)
+    })
+  })
+
   test.describe(`${talkPage.name} living shell with reduced motion`, () => {
     test.use({ reducedMotion: 'reduce' })
 
@@ -124,9 +154,9 @@ for (const talkPage of LIVING_PAGES) {
     test('the guide covers every line of a wrapped prompt and its cursor', async ({ page }) => {
       await openPage(page, talkPage)
 
-      expect(await cursorCoverage(page)).toEqual({ coversPrompt: true, coversCursor: true, promptLines: 2 })
+      expect(await cursorCoverage(page)).toMatchObject({ coversPrompt: true, coversCursor: true })
       await page.keyboard.press('Space')
-      await expect.poll(() => cursorCoverage(page)).toMatchObject({ coversPrompt: true, coversCursor: true })
+      await expect.poll(() => cursorCoverage(page)).toEqual({ coversPrompt: true, coversCursor: true, promptLines: 2 })
     })
   })
 

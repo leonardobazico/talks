@@ -71,7 +71,8 @@
       font-size: max(18.66px, min(1.6em, var(--blocks-column) / 34));
     }
 
-    h2 {
+    h2,
+    .prompt-line {
       font-size: max(18.66px, min(1.3em, var(--blocks-column) / 40));
     }
   }

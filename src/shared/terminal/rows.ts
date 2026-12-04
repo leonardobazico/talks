@@ -21,3 +21,7 @@ export function rows(): HTMLElement[] {
 export function headingOf(row: HTMLElement): HTMLElement | null {
   return row.querySelector<HTMLElement>(':scope > :is(h1, h2)')
 }
+
+export function promptLineOf(row: HTMLElement): HTMLElement | null {
+  return row.querySelector<HTMLElement>(':scope > .prompt-line') ?? headingOf(row)
+}

@@ -1,5 +1,5 @@
 import { activeRow, observeActiveRow } from './active-row'
-import { headingOf } from './rows'
+import { promptLineOf } from './rows'
 
 const GUIDE_SLIDE: KeyframeAnimationOptions = { duration: 350, easing: 'ease-out' }
 const TYPING_MS_PER_CHARACTER = 60
@@ -68,11 +68,11 @@ function createDecoration(tagName: 'div' | 'span', className: string): HTMLEleme
 
 function moveCursorTo(row: HTMLElement): void {
   document.querySelector('.prompt-cursor')?.remove()
-  headingOf(row)?.append(createDecoration('span', 'prompt-cursor'))
+  promptLineOf(row)?.append(createDecoration('span', 'prompt-cursor'))
 }
 
 function placeGuide(guide: HTMLElement, row: HTMLElement | undefined, shouldSlide: boolean): void {
-  const box = row ? headingBoxOf(row, guide) : undefined
+  const box = row ? promptLineBoxOf(row, guide) : undefined
   if (!box) return
   const from = getComputedStyle(guide).transform
   const to = `translateY(${box.top}px)`
@@ -85,11 +85,11 @@ function placeGuide(guide: HTMLElement, row: HTMLElement | undefined, shouldSlid
   guide.setAttribute('data-placed', '')
 }
 
-function headingBoxOf(row: HTMLElement, guide: HTMLElement): { top: number; height: number } | undefined {
-  const heading = headingOf(row)?.getBoundingClientRect()
+function promptLineBoxOf(row: HTMLElement, guide: HTMLElement): { top: number; height: number } | undefined {
+  const promptLine = promptLineOf(row)?.getBoundingClientRect()
   const container = guide.offsetParent?.getBoundingClientRect()
-  if (!heading || !container) return undefined
-  return { top: heading.top - container.top, height: heading.height }
+  if (!promptLine || !container) return undefined
+  return { top: promptLine.top - container.top, height: promptLine.height }
 }
 
 function isInFullView(demo: Element): boolean {

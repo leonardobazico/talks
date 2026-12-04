@@ -25,11 +25,15 @@ for (const talkPage of TERMINAL_PAGES) {
       await openPage(page, talkPage)
     })
 
-    test('the title row holds the h1 prompt and the intro', async ({ page }) => {
+    test('the title row holds a hidden prompt line above the h1, and the intro', async ({ page }) => {
       const title = page.getByRole('heading', { level: 1, name: 'Dotfiles: your setup as code', exact: true })
+      const promptLine = page.locator('header.title-row > .prompt-line')
 
-      await expect(title.locator('.prompt')).toHaveText('➜  dotfiles git:(main)')
-      expect(await isOneLineHigh(title)).toBe(true)
+      await expect(promptLine).toHaveText('➜  dotfiles git:(main)')
+      await expect(promptLine).toHaveAttribute('aria-hidden', 'true')
+      expect(await isOneLineHigh(promptLine)).toBe(true)
+      expect(await promptLine.evaluate((line) => line.nextElementSibling?.tagName)).toBe('H1')
+      await expect(title.locator('.prompt')).toHaveCount(0)
       await expect(page.locator('header.title-row')).toContainText('If your laptop died today')
     })
 
