@@ -7,10 +7,10 @@ A talk called "Dotfiles: your setup as code", presented live as a scrolling land
 ## Hard rules
 
 - Light mode only. Page background is the terminal background `#ffffff`.
-- Monospace everywhere: `font-family: Monaco, ui-monospace, Menlo, monospace`. If Monaco is not installed where you render, use the fallback and say so.
+- Monospace everywhere: `font-family: Monaco, ui-monospace, Menlo, monospace`. If Monaco is not installed where you render, use the fallback and say so. The one exception is the title banner, which uses Pixel Code (see Shared components).
 - Accessible: WCAG 2.2 AA contrast. Use the "text" color column below for any text; exact palette values only for decorative things (borders, chrome, shapes).
 - Real semantic HTML: one `h1`, `h2` per section, decorative prompt parts in `aria-hidden="true"` spans, visible focus styles, a "Skip to content" link.
-- No emojis. No frameworks, no CSS libraries, no external assets (no CDNs).
+- No emojis. No frameworks, no CSS libraries, no external assets (no CDNs). Fonts other than the system stack are embedded in the HTML (base64 `@font-face`).
 - No window chrome: no title bar, window buttons, tabs, card borders or shadows around the content.
 - The content must not look like markdown: no visible `#` or `##` marks, no `-` bullets, no `---` drawn as text.
 
@@ -40,10 +40,12 @@ A talk called "Dotfiles: your setup as code", presented live as a scrolling land
 
 ## Shared components
 
-1. Page title (`h1`): the prompt line followed by the title, on one line:
-   `➜  dotfiles git:(main)  Dotfiles: your setup as code`
-   - The prompt part is `aria-hidden`; the accessible text is only the title. No `✗` (clean branch).
-   - The audience line sits under it in gray (#717878).
+1. Opening (title row), top to bottom:
+   - The prompt line `➜  dotfiles git:(main)`, same style as section prompts, `aria-hidden`, not part of the `h1`. No `✗` (clean branch). It is the title row's prompt line for the cursor guide and block cursor.
+   - A centered title banner, which is the `h1` itself (real text, no hidden copy needed): `dotfiles` very large in green (#00857c), and `your setup as code` on the line below, smaller, in foreground (#403f53), right-aligned to the end of `dotfiles`. Accessible name: "dotfiles: your setup as code" (a visually hidden ": " between the two lines).
+   - Banner font: Pixel Code Bold (monospace pixel font by Qwerasd, SIL Open Font License 1.1, https://github.com/qwerasd205/PixelCode). The font file is attached; if it is not, ask for it. Embed it as a base64 WOFF subset containing only the banner's characters, rename the embedded family (for example "Banner Pixel"), and put the copyright and OFL notice in a CSS comment. Turn ligatures off. Fallback is the monospace stack.
+   - The banner never wraps and scales with the viewport (both lines fit the reading column at 1280x720).
+   - Under the banner, the two opening questions as a list with the standard square bullets, slightly larger than body text, centered as a block (about 64ch wide). No quote marks around them.
 1. Section headings (`h2`) show only the prompt line. For `## 5. Startup files on macOS` render:
    `➜  dotfiles git:(5-startup-files-on-macos)`
    - `➜` bold green, `dotfiles` cyan, `git:(` and `)` blue, the slug red. All bold. No `✗`, no visible title text.
@@ -64,7 +66,8 @@ A talk called "Dotfiles: your setup as code", presented live as a scrolling land
 ````markdown
 # Dotfiles: your setup as code
 
-Audience: software engineers, junior to principal, macOS users, consultants working with trunk-based development.
+- Who has pasted a line into `.zshrc` from some install instructions and never looked at it again?
+- If your laptop died today, how long until you're productive again?
 
 ---
 
@@ -131,14 +134,13 @@ Section slugs for the prompt: `5-startup-files-on-macos`, `8-one-git-identity-pe
 
 - The HTML file (source of truth).
 - PNG renders made from that HTML in a real browser: the full page at 1920 wide, plus viewport shots at 1920x1080 and 1280x720 (top of page, and section 8 reached through its in-page link).
-- An MP4 at 1920x1080, 30 fps, about 20 s: open on the title, scroll top to bottom with a short hold on each section, so the motion below is visible. Drive animation time frame by frame (Web Animations `currentTime` or a stepped clock), not real time, so the video is smooth.
 - In under 150 words, list the visual decisions you made that the rules above did not dictate.
 
 ## This version: "Living shell scroll"
 
 The page reads like a live shell session: same clean layout as a terminal session (centered reading column, about 90ch), with a little motion where a real terminal moves. No window chrome.
 
-Prompt lines never animate: every `➜  dotfiles git:(...)` line is fully visible from the start, never typed, never faded or slid in. Body text, lists and code blocks other than the demo never animate either.
+Prompt lines never animate: every `➜  dotfiles git:(...)` line is fully visible from the start, never typed, never faded or slid in. The title banner, body text, lists and code blocks other than the demo never animate either.
 
 Motion (CSS and Web Animations only; transform and opacity only, except the typing width of the demo command):
 
