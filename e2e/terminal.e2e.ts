@@ -26,13 +26,16 @@ for (const talkPage of TERMINAL_PAGES) {
     })
 
     test('the title row holds a hidden prompt line above the h1, and the intro', async ({ page }) => {
-      const title = page.getByRole('heading', { level: 1, name: 'Dotfiles: your setup as code', exact: true })
+      const title = page.getByRole('heading', { level: 1 })
       const promptLine = page.locator('header.title-row > .prompt-line')
+      const afterPromptLine = page.locator('header.title-row > .prompt-line + *')
 
       await expect(promptLine).toHaveText('➜  dotfiles git:(main)')
       await expect(promptLine).toHaveAttribute('aria-hidden', 'true')
       expect(await isOneLineHigh(promptLine)).toBe(true)
-      expect(await promptLine.evaluate((line) => line.nextElementSibling?.tagName)).toBe('H1')
+      await expect(title).toHaveCount(1)
+      await expect(afterPromptLine).toHaveRole('heading')
+      await expect(afterPromptLine).toHaveAccessibleName('Dotfiles: your setup as code')
       await expect(title.locator('.prompt')).toHaveCount(0)
       await expect(page.locator('header.title-row')).toContainText('If your laptop died today')
     })
@@ -80,21 +83,20 @@ for (const talkPage of TERMINAL_PAGES) {
     }
 
     for (const viewport of WIDE_VIEWPORTS) {
-      test(`every section heading is one line high at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test(`every prompt line is one line high at ${viewport.width}x${viewport.height}`, async ({ page }) => {
         await page.setViewportSize(viewport)
 
         await expect(page.locator(`[id="${LONGEST_SLUG}"] > h2 .prompt-branch`)).toHaveText(LONGEST_SLUG)
-        const wrappedHeadings = await page
-          .locator('section[id] > h2')
-          .evaluateAll((headings) =>
-            headings
+        const wrappedPromptLines = await page
+          .locator('section[id] > h2, header.title-row > .prompt-line')
+          .evaluateAll((lines) =>
+            lines
               .filter(
-                (heading) =>
-                  heading.getBoundingClientRect().height >= parseFloat(getComputedStyle(heading).lineHeight) * 1.5,
+                (line) => line.getBoundingClientRect().height >= parseFloat(getComputedStyle(line).lineHeight) * 1.5,
               )
-              .map((heading) => heading.parentElement?.id),
+              .map((line) => line.textContent),
           )
-        expect(wrappedHeadings).toEqual([])
+        expect(wrappedPromptLines).toEqual([])
       })
     }
 

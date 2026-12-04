@@ -68,6 +68,18 @@ for (const talkPage of TERMINAL_PAGES) {
       await expect(sectionHeading(page, '10-linking-files-into-home-stow')).toBeFocused()
     })
 
+    test('a scroll end left over from before a jump does not cancel the jump', async ({ page }) => {
+      const activeAfterScrollEnd = await page.evaluate(() => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+        document.dispatchEvent(new Event('scrollend'))
+        return document.querySelector('main > [data-active]')?.id
+      })
+
+      expect(activeAfterScrollEnd).toBe('1-the-unix-philosophy')
+      await page.keyboard.press('Space')
+      await expect(sectionHeading(page, '2-what-a-dotfile-is')).toBeFocused()
+    })
+
     test('a wheel scroll during a jump hands the active row back to the scroll position', async ({ page }) => {
       await page.mouse.move(100, 100)
 

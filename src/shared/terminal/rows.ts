@@ -23,5 +23,6 @@ export function headingOf(row: HTMLElement): HTMLElement | null {
 }
 
 export function promptLineOf(row: HTMLElement): HTMLElement | null {
-  return row.querySelector<HTMLElement>(':scope > .prompt-line') ?? headingOf(row)
+  if (row.matches('.title-row')) return row.querySelector<HTMLElement>(':scope > .prompt-line')
+  return row.querySelector<HTMLElement>(':scope > h2')
 }

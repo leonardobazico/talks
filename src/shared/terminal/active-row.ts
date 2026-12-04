@@ -3,6 +3,7 @@ import { headingOf, rows } from './rows'
 const ACTIVATION_LINE = 0.4
 
 let isScrollHeld = false
+let scrollYAtHold = 0
 let isTracking = false
 const activeRowListeners = new Set<(row: HTMLElement) => void>()
 
@@ -33,6 +34,7 @@ export function activeRow(): HTMLElement | undefined {
 export function holdActiveRow(row: HTMLElement): void {
   activate(row)
   isScrollHeld = needsScrollToReach(row)
+  scrollYAtHold = scrollY
 }
 
 export function isRowHeld(): boolean {
@@ -63,9 +65,15 @@ function followScroll(): void {
 }
 
 function settleScroll(): void {
+  if (endsScrollFromBeforeHold()) return
   const wasDiverted = isScrollHeld && needsScrollToReach(activeRow())
   if (!isScrollHeld || wasDiverted) activate(rowAtActivationLine())
   isScrollHeld = false
+}
+
+// Chrome can dispatch the load-time fragment scroll's scrollend only after the first jump has started.
+function endsScrollFromBeforeHold(): boolean {
+  return isScrollHeld && scrollY === scrollYAtHold
 }
 
 function needsScrollToReach(row: HTMLElement | undefined): boolean {

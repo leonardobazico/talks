@@ -11,7 +11,7 @@ import {
   outputOpacities,
 } from './living-shell'
 import { LIVING_PAGES, openPage } from './pages'
-import { expectOnlyActiveRow, expectScrollSettledOn, expectTitleRowActive, sectionHeading, titleRow } from './sections'
+import { expectOnlyActiveRow, expectTitleRowActive, sectionHeading, titleRow } from './sections'
 
 const CURSOR_GUIDE = 'rgb(179, 236, 255)'
 
@@ -25,14 +25,6 @@ const cursorCoverage = (page: Page) =>
     const promptBox = prompt.getBoundingClientRect()
     const covers = (box: DOMRect) => guide.top <= box.top && guide.bottom >= box.bottom
     return { coversPrompt: covers(promptBox), coversCursor: covers(cursor), promptLines: lineTops.size }
-  })
-
-const titleGuideOffset = (page: Page) =>
-  page.evaluate(() => {
-    const guide = document.querySelector('.cursor-guide')?.getBoundingClientRect()
-    const promptLine = document.querySelector('main > header.title-row > .prompt-line')?.getBoundingClientRect()
-    if (!guide || !promptLine) throw new Error('cursor guide or title prompt line is missing')
-    return Math.abs((guide.top + guide.bottom) / 2 - (promptLine.top + promptLine.bottom) / 2)
   })
 
 for (const talkPage of LIVING_PAGES) {
@@ -121,7 +113,6 @@ for (const talkPage of LIVING_PAGES) {
       await openPage(page, talkPage, '#2-what-a-dotfile-is')
       const title = page.locator('main > header.title-row > h1')
       await expectOnlyActiveRow(page, '2-what-a-dotfile-is')
-      await expectScrollSettledOn(page, '2-what-a-dotfile-is')
 
       await page.keyboard.press('Shift+Space')
       await page.keyboard.press('Shift+Space')
@@ -130,7 +121,21 @@ for (const talkPage of LIVING_PAGES) {
       await expect(title).toBeInViewport()
       await expectTitleRowActive(page)
       await expect(titleRow(page).locator('> .prompt-line .prompt-cursor')).toHaveCount(1)
-      await expect.poll(() => titleGuideOffset(page)).toBeLessThanOrEqual(4)
+      await expectGuideOnActivePrompt(page)
+    })
+
+    test('a title row without its prompt line gets no cursor in the h1', async ({ page }) => {
+      await openPage(page, talkPage)
+      await titleRow(page)
+        .locator('> .prompt-line')
+        .evaluate((line) => line.remove())
+
+      await page.keyboard.press('Space')
+      await expect(sectionHeading(page, '1-the-unix-philosophy').locator('.prompt-cursor')).toHaveCount(1)
+      await page.keyboard.press('Shift+Space')
+
+      await expectTitleRowActive(page)
+      await expect(titleRow(page).locator('> h1 .prompt-cursor')).toHaveCount(0)
     })
   })
 
