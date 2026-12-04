@@ -125,6 +125,9 @@ The row that keys move from carries `data-active`: the title row or the section 
 the viewport, or the last row at the page bottom. A key jump or an in-page link makes its target active at once, and
 scroll updates wait until that scroll ends. An in-page link to a section also moves focus to its heading.
 
+Terminal talks call `renderTitleBanner()` from `src/shared/terminal/banner.ts`, which splits the title at the first
+`: ` into a Pixel Code banner line and a subtitle line, keeping the full title as the heading's accessible name.
+
 ## The lint gate
 
 `npm run lint` runs `scripts/lint.sh`:

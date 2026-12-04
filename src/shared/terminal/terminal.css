@@ -2,6 +2,7 @@
 @import url('./prompt.css');
 @import url('./lists.css');
 @import url('./bat.css');
+@import url('./banner.css');
 
 :root {
   color-scheme: light;
@@ -46,7 +47,7 @@ a {
 }
 
 .title-row > h1 {
-  margin-block-end: var(--space-s);
+  margin-block: var(--space-m);
 }
 
 main > :is(header.title-row, section[id]) {

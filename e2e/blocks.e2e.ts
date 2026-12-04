@@ -57,10 +57,10 @@ test.describe('blocks below 1100px', () => {
     await expect(page.locator('main .voxel-gutter:visible')).toHaveCount(0)
     const widths = await page.evaluate(() => ({
       main: document.querySelector('main')?.getBoundingClientRect().width,
-      heading: document.querySelector('main h1')?.getBoundingClientRect().width,
+      promptLine: document.querySelector('main .prompt-line')?.getBoundingClientRect().width,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }))
-    expect(widths.heading).toBeCloseTo(widths.main ?? 0, 0)
+    expect(widths.promptLine).toBeCloseTo(widths.main ?? 0, 0)
     expect(widths.overflow).toBeLessThanOrEqual(0)
   })
 

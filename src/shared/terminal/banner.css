@@ -1,0 +1,53 @@
+/* Pixel Code by Qwerasd (https://github.com/qwerasd205/PixelCode), licensed under the SIL Open Font License 1.1.
+   License text in ./fonts/LICENSE. */
+@font-face {
+  font-family: 'Pixel Code';
+  font-weight: 700;
+  src: url('./fonts/PixelCode-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+
+.title-row {
+  container-type: inline-size;
+}
+
+.title-row > h1 {
+  justify-self: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  line-height: 1;
+  text-align: end;
+}
+
+/* Hidden inline, not with .visually-hidden: an absolutely positioned separator is block-level, and block
+   boundaries add spaces to the accessible name ("Dotfiles : your setup as code"). */
+.banner-separator {
+  font-size: 0;
+}
+
+:is(.banner-title, .banner-subtitle) {
+  font-family: 'Pixel Code', var(--term-font);
+  font-weight: 700;
+  font-variant-ligatures: none;
+  white-space: nowrap;
+}
+
+.banner-title {
+  font-size: min(clamp(4.2rem, 7.2vw, 8.6rem), 17cqi);
+  color: var(--term-text-ansi-2);
+  text-transform: lowercase;
+}
+
+.banner-subtitle {
+  display: block;
+  margin-block-start: 0.4em;
+  font-size: min(clamp(1.15rem, 1.6vw, 1.9rem), 7cqi);
+  color: var(--term-foreground);
+  letter-spacing: 0.04em;
+}
+
+.title-row > ul {
+  justify-self: center;
+  inline-size: min(100%, 64ch);
+  font-size: 1.12em;
+}
