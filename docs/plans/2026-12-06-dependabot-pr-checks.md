@@ -53,12 +53,12 @@ ______________________________________________________________________
 
 - Produces: nothing other tasks consume.
 
-- [ ] **Step 1: Run the schema check to see it fail**
+- [x] **Step 1: Run the schema check to see it fail**
 
 Run: `uvx check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml`
 Expected: FAIL, file not found.
 
-- [ ] **Step 2: Create `.github/dependabot.yml`**
+- [x] **Step 2: Create `.github/dependabot.yml`**
 
 `version: 2`, two `updates` entries:
 
@@ -67,17 +67,17 @@ Expected: FAIL, file not found.
 - `package-ecosystem: github-actions`, `directory: /`, `schedule.interval: weekly`,
   `groups.github-actions.patterns: ['*']`.
 
-- [ ] **Step 3: Run the schema check to see it pass**
+- [x] **Step 3: Run the schema check to see it pass**
 
 Run: `uvx check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml`
 Expected: `ok -- validation done`.
 
-- [ ] **Step 4: Run lint**
+- [x] **Step 4: Run lint**
 
 Run: `npm run lint`
 Expected: passes; if Prettier flags the file, run `npm run lint:fix` and re-run.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github/dependabot.yml
