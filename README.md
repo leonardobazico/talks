@@ -40,6 +40,9 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 Pre-commit runs lint, test, build, and e2e on every commit, plus mdformat, gitleaks, and the conventional commit check.
 `pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.
 
+Every pull request runs lint, test, build, and e2e in GitHub Actions (`.github/workflows/ci.yml`). Dependabot opens
+weekly grouped update pull requests (`.github/dependabot.yml`), merged by hand once green.
+
 ## Adding a talk
 
 1. Create `talks/<slug>/talk.md`, where `<slug>` matches `[a-z0-9-]+`, with YAML frontmatter:

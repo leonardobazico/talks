@@ -146,3 +146,7 @@ e2e hook runs the Playwright suite in `e2e/` against the `dist` the build hook j
 checks tagged WCAG 2.2 AA on every page (automated checks alone do not prove conformance), the skip link moves focus
 into `main`, and no page overflows horizontally or logs a console error. It also runs gitleaks, mdformat, and the
 conventional commit check from `committed.toml`.
+
+The same gate runs in GitHub Actions on every pull request (`.github/workflows/ci.yml`), with Node again taken from
+`mise.toml`. Work lands on `main` directly; Dependabot's weekly pull requests are the one exception. npm minor and patch
+updates arrive grouped, each major on its own, and action updates grouped. They are merged by hand once green.

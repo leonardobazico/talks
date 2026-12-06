@@ -97,12 +97,12 @@ git commit -m "ci: add weekly Dependabot updates for npm and actions"
 - Produces: workflow `ci.yml`, job id `buildAndTest`. The Pages deploy plan extracts this job's steps into
   `build-and-test.yml`.
 
-- [ ] **Step 1: Run the workflow checks to see them fail**
+- [x] **Step 1: Run the workflow checks to see them fail**
 
 Run: `uvx check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/ci.yml && uvx --from actionlint-py actionlint .github/workflows/ci.yml`
 Expected: FAIL, file not found.
 
-- [ ] **Step 2: Create `.github/workflows/ci.yml`**
+- [x] **Step 2: Create `.github/workflows/ci.yml`**
 
 - `name: CI`, `on: pull_request`, `permissions: contents: read`.
 
@@ -112,12 +112,12 @@ Expected: FAIL, file not found.
   `npm run lint`, `npm test`, `npm run build`, `npx playwright install --with-deps chromium`,
   `npm run test:e2e:only`. One named step per command.
 
-- [ ] **Step 3: Run the workflow checks to see them pass**
+- [x] **Step 3: Run the workflow checks to see them pass**
 
 Run: same command as Step 1.
 Expected: schema `ok -- validation done`; actionlint prints nothing and exits 0.
 
-- [ ] **Step 4: Document it**
+- [x] **Step 4: Document it**
 
 - `README.md`: after the pre-commit paragraph, one sentence: every pull request runs lint, test, build, and e2e in
   GitHub Actions (`.github/workflows/ci.yml`); Dependabot opens weekly grouped update pull requests, merged by hand.
@@ -127,12 +127,12 @@ Expected: schema `ok -- validation done`; actionlint prints nothing and exits 0.
   patch grouped, majors one each, actions grouped) are the one exception to trunk-based work, merged by hand once
   green.
 
-- [ ] **Step 5: Run the full suite locally**
+- [x] **Step 5: Run the full suite locally**
 
 Run: `npm run lint && npm test && npm run build && npm run test:e2e`
 Expected: all pass (the example talk change must not break `tests/build/example-talk.test.ts` or the e2e checks).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add .github/workflows/ci.yml README.md talks/example/talk.md
