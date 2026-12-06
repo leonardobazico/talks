@@ -1,6 +1,6 @@
 ---
 title: How this repo builds talks
-description: A tour of the presentations repository, written as a talk built by the repository itself.
+description: A tour of the talks repository, written as a talk built by the repository itself.
 ---
 
 # How this repo builds talks

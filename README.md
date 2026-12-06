@@ -1,4 +1,4 @@
-# Presentations
+# Talks
 
 Each talk is a responsive landing page built by Vite from a Markdown file. The talk text lives in
 `talks/<slug>/talk.md`, its look in an optional `talks/<slug>/theme.css`.
