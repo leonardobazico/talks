@@ -137,6 +137,12 @@ Terminal talks call `renderTitleBanner()` from `src/shared/terminal/banner.ts`, 
 1. ESLint, with its report held back until [habit-hooks](https://github.com/habit-hooks/habit-hooks) has coached on
    the changed files
 
+Relative imports carry their `.ts` extension, and ESLint's `import-x/extensions` rule enforces it. `dev`, `build`, and
+`preview` load `vite.config.ts` with Vite's native config loader (`--configLoader native`), which runs the config and
+everything it imports through Node's own resolution and type stripping: no extension guessing, so relative imports need
+`.ts`, and no TypeScript syntax that needs transpiling (`erasableSyntaxOnly` in `tsconfig.json`). `npm test` keeps Vitest's bundled
+loader, which has no native option.
+
 ```sh
 npm run lint && npm test && npm run build && npm run test:e2e # run all four before calling a change done; pre-commit runs them for you on commit
 ```
