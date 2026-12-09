@@ -36,3 +36,11 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e:only
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: reports/
+          if-no-files-found: ignore

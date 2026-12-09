@@ -9,3 +9,4 @@ skills-lock.json
 docs/mockups/**/*.mp4
 test-results/
 playwright-report/
+reports/
