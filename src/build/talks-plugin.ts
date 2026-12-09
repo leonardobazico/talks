@@ -1,7 +1,7 @@
 import type { Connect, Plugin, ViteDevServer } from 'vite'
 
 import { lstat, readFile, realpath } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 import { discoverTalks, type TalkSource } from './discover-talks.ts'
 import { renderIndex } from './index-page.ts'
@@ -56,7 +56,7 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
       const refreshSourceFiles = () => {
         refreshing = refreshing.then(async () => {
           sourceFiles = await resolveSourceFiles(talksDir, root)
-          server.watcher.add([...sourceFiles])
+          server.watcher.add([...sourceFiles].map((file) => dirname(file)))
         })
         return refreshing
       }

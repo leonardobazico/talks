@@ -1,9 +1,9 @@
 import { createServer, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 
 import { talksPlugin } from '../../src/build/talks-plugin.ts'
 
@@ -97,6 +97,12 @@ describe.each(WATCHERS)('with $name', ({ followSymlinks }) => {
     for (const folder of [talksFolder, sourceFolder]) {
       if (folder) await rm(folder, { recursive: true, force: true })
     }
+  })
+
+  test('watches the folder of a shared source, since Linux stops watching a file once it is deleted', async () => {
+    const realSourceFolder = await realpath(sourceFolder ?? '')
+    const watched = server?.watcher.getWatched() ?? {}
+    expect(watched[dirname(realSourceFolder)]).toContain(basename(realSourceFolder))
   })
 
   test('editing a shared source reloads and serves fresh content', async () => {
