@@ -9,8 +9,8 @@ import {
   recordDemoPlayback,
   scrollDemoIntoView,
   scrollDemoTopTo,
-} from './living-shell'
-import { LIVING_PAGES, openPage } from './pages'
+} from './living-shell.ts'
+import { LIVING_PAGES, openPage } from './pages.ts'
 
 const EMPTY_COMMAND_LINE =
   '<span class="line console-command-line"><span class="console-prompt">$</span> <span class="console-command"></span></span>\n'

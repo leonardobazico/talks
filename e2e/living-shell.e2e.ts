@@ -9,9 +9,9 @@ import {
   expectGuideOnActivePrompt,
   guidePlacement,
   outputOpacities,
-} from './living-shell'
-import { LIVING_PAGES, openPage } from './pages'
-import { expectOnlyActiveRow, expectTitleRowActive, sectionHeading, titleRow } from './sections'
+} from './living-shell.ts'
+import { LIVING_PAGES, openPage } from './pages.ts'
+import { expectOnlyActiveRow, expectTitleRowActive, sectionHeading, titleRow } from './sections.ts'
 
 const CURSOR_GUIDE = 'rgb(179, 236, 255)'
 

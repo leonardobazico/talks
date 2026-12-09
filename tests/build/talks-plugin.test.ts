@@ -5,9 +5,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { TalkError } from '../../src/build/directive'
-import { discoverTalks } from '../../src/build/discover-talks'
-import { talksPlugin } from '../../src/build/talks-plugin'
+import { TalkError } from '../../src/build/directive.ts'
+import { discoverTalks } from '../../src/build/discover-talks.ts'
+import { talksPlugin } from '../../src/build/talks-plugin.ts'
 
 const outDir = mkdtempSync(join(tmpdir(), 'talks-plugin-'))
 const readOutput = (path: string) => readFileSync(join(outDir, path), 'utf8')

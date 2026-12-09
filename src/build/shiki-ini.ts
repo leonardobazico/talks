@@ -1,7 +1,7 @@
 import type { ElementContent } from 'hast'
 import type { ShikiTransformer } from 'shiki'
 
-import { lineText, text, textSpan } from './shiki-line'
+import { lineText, text, textSpan } from './shiki-line.ts'
 
 const SECTION = /^\[.*\]$/
 const COMMENT_START = /^[;#]/

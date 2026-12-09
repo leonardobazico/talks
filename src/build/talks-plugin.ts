@@ -3,11 +3,11 @@ import type { Connect, Plugin, ViteDevServer } from 'vite'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-import { discoverTalks, type TalkSource } from './discover-talks'
-import { renderIndex } from './index-page'
-import { renderPage } from './page-shell'
-import { readTalkFrontmatter, renderTalk } from './render-talk'
-import { isTalkPageChange, type WatchEvent } from './talk-reload'
+import { discoverTalks, type TalkSource } from './discover-talks.ts'
+import { renderIndex } from './index-page.ts'
+import { renderPage } from './page-shell.ts'
+import { readTalkFrontmatter, renderTalk } from './render-talk.ts'
+import { isTalkPageChange, type WatchEvent } from './talk-reload.ts'
 
 interface TalksPluginOptions {
   talksDir?: string

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { isTalkPageChange } from '../../src/build/talk-reload'
+import { isTalkPageChange } from '../../src/build/talk-reload.ts'
 
 const talksRoot = '/repo/talks'
 const noSources = new Set<string>()

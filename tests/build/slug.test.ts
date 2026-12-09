@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { createSlugger } from '../../src/build/slug'
+import { createSlugger } from '../../src/build/slug.ts'
 
 test('slugs heading text', () => {
   const slug = createSlugger()

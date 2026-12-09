@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { TalkError } from './directive'
+import { TalkError } from './directive.ts'
 
 export interface TalkSource {
   slug: string

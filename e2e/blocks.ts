@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { PAGES } from './pages'
+import { PAGES } from './pages.ts'
 
 const blocksPage = PAGES.find(({ name }) => name === 'blocks')
 if (!blocksPage) throw new Error('PAGES has no blocks page')

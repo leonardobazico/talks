@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
 
-import { sectionRow } from './sections'
+import { sectionRow } from './sections.ts'
 
 export const DEMO_SECTION = '4-startup-files-on-macos'
 export const DEMO_SOURCE = '$ zsh -l\n.zshenv\n.zprofile\n.zshrc\n.zlogin'

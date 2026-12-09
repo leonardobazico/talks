@@ -1,9 +1,9 @@
-import type { Scene } from './scenes'
+import type { Scene } from './scenes.ts'
 
-import { rows } from '../../src/shared/terminal/rows'
+import { rows } from '../../src/shared/terminal/rows.ts'
 
-import { leftSceneOf, rightSceneOf, TITLE_ROW } from './scenes'
-import { renderVoxelSvg } from './voxels'
+import { leftSceneOf, rightSceneOf, TITLE_ROW } from './scenes.ts'
+import { renderVoxelSvg } from './voxels.ts'
 
 const RIGHT_SCENE_DELAY_MS = 800
 const DROP_START_MS = 250

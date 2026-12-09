@@ -1,7 +1,7 @@
 import { createServer, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
-import { talksPlugin } from '../../src/build/talks-plugin'
+import { talksPlugin } from '../../src/build/talks-plugin.ts'
 
 let server: ViteDevServer
 let origin: string

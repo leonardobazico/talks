@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Nodes, Root } from 'hast'
 
-import { text } from './shiki-line'
+import { text } from './shiki-line.ts'
 
 export function rehypeCodeLines() {
   return (tree: Root) => {

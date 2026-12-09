@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-import { openPage, TERMINAL_PAGES } from './pages'
-import { BLUE, FOREGROUND, GRAY, GREEN, styleOf, YELLOW } from './terminal-style'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
+import { BLUE, FOREGROUND, GRAY, GREEN, styleOf, YELLOW } from './terminal-style.ts'
 
 for (const talkPage of TERMINAL_PAGES) {
   test.describe(`${talkPage.name} bat code blocks`, () => {

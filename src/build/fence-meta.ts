@@ -1,4 +1,4 @@
-import { TalkError } from './directive'
+import { TalkError } from './directive.ts'
 
 export interface FenceMeta {
   title?: string

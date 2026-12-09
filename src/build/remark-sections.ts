@@ -1,7 +1,7 @@
 import type { Html, Nodes, Parent, Root, RootContent } from 'mdast'
 
-import { parseDirective, TalkError, type SectionDirective } from './directive'
-import { createSlugger } from './slug'
+import { parseDirective, TalkError, type SectionDirective } from './directive.ts'
+import { createSlugger } from './slug.ts'
 
 interface Section extends Parent {
   type: 'section'

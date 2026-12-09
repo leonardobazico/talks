@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { parseDirective, TalkError } from '../../src/build/directive'
+import { parseDirective, TalkError } from '../../src/build/directive.ts'
 
 test('parses reveal and parallax', () => {
   expect(parseDirective('<!-- motion: reveal=fade parallax=0.2 -->', 'a.md:3')).toEqual({

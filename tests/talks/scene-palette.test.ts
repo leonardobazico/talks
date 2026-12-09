@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { readFileSync } from 'node:fs'
 
-import { PALETTE } from '../../talks/dotfiles-blocks/shapes'
+import { PALETTE } from '../../talks/dotfiles-blocks/shapes.ts'
 
 const tokenValue = (css: string, token: string) => new RegExp(`--term-${token}:\\s*(#[0-9a-f]{6});`).exec(css)?.[1]
 

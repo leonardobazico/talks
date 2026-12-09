@@ -1,7 +1,7 @@
-import type { Voxel } from './voxels'
+import type { Voxel } from './voxels.ts'
 
-import { computer, crates, folders, house, robot } from './objects'
-import { ANSI, box, cube, lyingGlyph, merge, PALETTE, standingGlyph } from './shapes'
+import { computer, crates, folders, house, robot } from './objects.ts'
+import { ANSI, box, cube, lyingGlyph, merge, PALETTE, standingGlyph } from './shapes.ts'
 
 export interface Scene {
   name: string

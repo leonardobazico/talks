@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-import { BLOCKS, gutterOverlaps, gutterWidths, SCENE_SECTION, stickyPlacement } from './blocks'
-import { expectGuideOnActivePrompt } from './living-shell'
-import { openPage } from './pages'
-import { sectionRow, titleRow } from './sections'
+import { BLOCKS, gutterOverlaps, gutterWidths, SCENE_SECTION, stickyPlacement } from './blocks.ts'
+import { expectGuideOnActivePrompt } from './living-shell.ts'
+import { openPage } from './pages.ts'
+import { sectionRow, titleRow } from './sections.ts'
 
 const WIDE_VIEWPORTS = [
   { width: 1280, height: 720 },

@@ -42,6 +42,7 @@ export default defineConfig(
     extends: [importFlatConfigs.recommended, importFlatConfigs.typescript],
     rules: {
       'import-x/no-unresolved': 0,
+      'import-x/extensions': ['error', 'ignorePackages', { checkTypeImports: true }],
       'import-x/order': [
         'error',
         {

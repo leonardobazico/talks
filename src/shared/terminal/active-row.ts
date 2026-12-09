@@ -1,4 +1,4 @@
-import { headingOf, rows } from './rows'
+import { headingOf, rows } from './rows.ts'
 
 const ACTIVATION_LINE = 0.4
 

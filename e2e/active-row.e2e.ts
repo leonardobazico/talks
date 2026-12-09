@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openPage, TERMINAL_PAGES } from './pages'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
 import {
   distanceToSection,
   expectOnlyActiveRow,
@@ -8,7 +8,7 @@ import {
   expectTitleRowActive,
   sectionHeading,
   sectionRow,
-} from './sections'
+} from './sections.ts'
 
 for (const talkPage of TERMINAL_PAGES) {
   test.describe(`${talkPage.name} active row`, () => {

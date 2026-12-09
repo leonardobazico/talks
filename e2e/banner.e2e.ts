@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-import { expectBannerToFit, pixelCodeFaces } from './banner'
-import { openPage, TERMINAL_PAGES } from './pages'
-import { FOREGROUND, GREEN } from './terminal-style'
+import { expectBannerToFit, pixelCodeFaces } from './banner.ts'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
+import { FOREGROUND, GREEN } from './terminal-style.ts'
 
 const VIEWPORTS = [
   { width: 320, height: 640 },

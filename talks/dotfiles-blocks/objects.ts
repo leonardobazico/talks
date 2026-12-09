@@ -1,6 +1,6 @@
-import type { Voxel } from './voxels'
+import type { Voxel } from './voxels.ts'
 
-import { ANSI, box, cube, lyingGlyph, merge, PALETTE, standingGlyph } from './shapes'
+import { ANSI, box, cube, lyingGlyph, merge, PALETTE, standingGlyph } from './shapes.ts'
 
 const KEY = ['###....', '#.#####', '###.#.#']
 

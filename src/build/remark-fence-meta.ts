@@ -1,6 +1,6 @@
 import type { Code, Nodes, Root } from 'mdast'
 
-import { parseFenceMeta } from './fence-meta'
+import { parseFenceMeta } from './fence-meta.ts'
 
 interface FenceMetaOptions {
   file: string

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { TalkError } from '../../src/build/directive'
-import { parseFenceMeta } from '../../src/build/fence-meta'
+import { TalkError } from '../../src/build/directive.ts'
+import { parseFenceMeta } from '../../src/build/fence-meta.ts'
 
 test('no meta means no title', () => expect(parseFenceMeta(null, 'a.md:3')).toEqual({}))
 

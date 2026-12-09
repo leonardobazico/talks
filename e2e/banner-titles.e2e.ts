@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-import { expectBannerToFit, measureBanner, openWithTitle } from './banner'
-import { TERMINAL_PAGES } from './pages'
+import { expectBannerToFit, measureBanner, openWithTitle } from './banner.ts'
+import { TERMINAL_PAGES } from './pages.ts'
 
 const LONG_TITLE = 'Dotfiles across every machine you own: keeping laptops, servers, and containers in sync'
 

@@ -1,5 +1,5 @@
-import { activeRow, observeActiveRow } from './active-row'
-import { promptLineOf } from './rows'
+import { activeRow, observeActiveRow } from './active-row.ts'
+import { promptLineOf } from './rows.ts'
 
 const GUIDE_SLIDE: KeyframeAnimationOptions = { duration: 350, easing: 'ease-out' }
 const TYPING_MS_PER_CHARACTER = 60

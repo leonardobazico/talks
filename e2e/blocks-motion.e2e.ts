@@ -7,10 +7,10 @@ import {
   entranceAnimationCount,
   hiddenScenePartCount,
   recordBuildTimes,
-} from './blocks'
-import { nextFrames } from './living-shell'
-import { openPage } from './pages'
-import { titleRow } from './sections'
+} from './blocks.ts'
+import { nextFrames } from './living-shell.ts'
+import { openPage } from './pages.ts'
+import { titleRow } from './sections.ts'
 
 test.describe('blocks motion', () => {
   test.use({ viewport: { width: 1920, height: 1080 } })

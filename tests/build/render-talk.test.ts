@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { readTalkFrontmatter, renderTalk } from '../../src/build/render-talk'
+import { readTalkFrontmatter, renderTalk } from '../../src/build/render-talk.ts'
 
 const talk = (body: string) => `---\ntitle: T\ndescription: D\n---\n\n${body}`
 

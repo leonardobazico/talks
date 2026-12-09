@@ -1,5 +1,5 @@
-import { activeRow, holdActiveRow, isRowHeld, trackActiveRow, yieldToUserScroll } from './active-row'
-import { headingOf, rows } from './rows'
+import { activeRow, holdActiveRow, isRowHeld, trackActiveRow, yieldToUserScroll } from './active-row.ts'
+import { headingOf, rows } from './rows.ts'
 
 const USER_SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
 const KEY_HANDLING_TARGETS = [

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { projectVoxels } from '../../talks/dotfiles-blocks/voxels'
+import { projectVoxels } from '../../talks/dotfiles-blocks/voxels.ts'
 
 const GREEN = '#49d0c5'
 

@@ -1,7 +1,7 @@
 import type { Element } from 'hast'
 import type { ShikiTransformer } from 'shiki'
 
-import { lineText, text, textSpan } from './shiki-line'
+import { lineText, text, textSpan } from './shiki-line.ts'
 
 const COMMAND_PROMPT = '$ '
 

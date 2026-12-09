@@ -2,8 +2,14 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-import { openPage, TERMINAL_PAGES } from './pages'
-import { expectOnlyActiveRow, expectScrollSettledOn, expectTitleRowActive, sectionHeading, titleRow } from './sections'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
+import {
+  expectOnlyActiveRow,
+  expectScrollSettledOn,
+  expectTitleRowActive,
+  sectionHeading,
+  titleRow,
+} from './sections.ts'
 
 const IDENTITY_SECTION = '7-one-git-identity-per-client'
 

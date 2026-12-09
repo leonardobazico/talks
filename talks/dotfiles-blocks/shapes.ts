@@ -1,4 +1,4 @@
-import type { Voxel } from './voxels'
+import type { Voxel } from './voxels.ts'
 
 export const PALETTE = {
   background: '#ffffff',

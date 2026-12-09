@@ -1,4 +1,4 @@
-import { escapeHtml, renderDocument, SHARED_STYLESHEET, stylesheet } from './page-shell'
+import { escapeHtml, renderDocument, SHARED_STYLESHEET, stylesheet } from './page-shell.ts'
 
 export interface TalkSummary {
   slug: string

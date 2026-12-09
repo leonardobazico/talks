@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openPage, PAGES } from './pages'
+import { openPage, PAGES } from './pages.ts'
 
 const VIEWPORTS = [
   { width: 320, height: 640 },

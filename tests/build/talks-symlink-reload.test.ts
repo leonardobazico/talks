@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { talksPlugin } from '../../src/build/talks-plugin'
+import { talksPlugin } from '../../src/build/talks-plugin.ts'
 
 const TALK_SLUGS = ['first', 'second']
 

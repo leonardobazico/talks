@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-import { talksPlugin } from './src/build/talks-plugin'
+import { talksPlugin } from './src/build/talks-plugin.ts'
 
 export default defineConfig({
   plugins: [talksPlugin()],

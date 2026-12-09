@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-import { openPage, TERMINAL_PAGES } from './pages'
-import { expectOnlyActiveRow, sectionHeading, sectionRow } from './sections'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
+import { expectOnlyActiveRow, sectionHeading, sectionRow } from './sections.ts'
 
 const titleHeading = (page: Page) => page.locator('main > header.title-row > h1')
 const focusedTag = (page: Page) => page.evaluate(() => document.activeElement?.tagName)

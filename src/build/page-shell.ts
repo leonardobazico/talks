@@ -1,5 +1,5 @@
-import type { TalkSource } from './discover-talks'
-import type { RenderedTalk } from './render-talk'
+import type { TalkSource } from './discover-talks.ts'
+import type { RenderedTalk } from './render-talk.ts'
 
 export const SHARED_STYLESHEET = '/src/shared/index.css'
 

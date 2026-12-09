@@ -2,8 +2,8 @@ import type { Locator } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-import { openPage, TERMINAL_PAGES } from './pages'
-import { BLUE, CYAN, GREEN, MARKER, RED, styleOf } from './terminal-style'
+import { openPage, TERMINAL_PAGES } from './pages.ts'
+import { BLUE, CYAN, GREEN, MARKER, RED, styleOf } from './terminal-style.ts'
 
 const WIDE_VIEWPORTS = [
   { width: 1280, height: 720 },

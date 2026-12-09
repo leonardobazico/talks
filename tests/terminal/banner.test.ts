@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { splitTitle } from '../../src/shared/terminal/banner'
+import { splitTitle } from '../../src/shared/terminal/banner.ts'
 
 test('splits at the first colon and space', () =>
   expect(splitTitle('Dotfiles: your setup as code')).toEqual({ banner: 'Dotfiles', subtitle: 'your setup as code' }))

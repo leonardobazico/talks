@@ -1,10 +1,10 @@
-import { renderTitleBanner } from '../../src/shared/terminal/banner'
-import { releaseStaticCodeBlocks } from '../../src/shared/terminal/code-blocks'
-import { startConsoleDemos, startCursorGuide } from '../../src/shared/terminal/living-shell'
-import { decorateListItems } from '../../src/shared/terminal/lists'
-import { renderPrompts } from '../../src/shared/terminal/prompt'
-import { wrapTitleRow } from '../../src/shared/terminal/rows'
-import { startSectionNavigation } from '../../src/shared/terminal/section-navigation'
+import { renderTitleBanner } from '../../src/shared/terminal/banner.ts'
+import { releaseStaticCodeBlocks } from '../../src/shared/terminal/code-blocks.ts'
+import { startConsoleDemos, startCursorGuide } from '../../src/shared/terminal/living-shell.ts'
+import { decorateListItems } from '../../src/shared/terminal/lists.ts'
+import { renderPrompts } from '../../src/shared/terminal/prompt.ts'
+import { wrapTitleRow } from '../../src/shared/terminal/rows.ts'
+import { startSectionNavigation } from '../../src/shared/terminal/section-navigation.ts'
 
 wrapTitleRow()
 renderPrompts('dotfiles')
