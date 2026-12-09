@@ -8,6 +8,7 @@ import { openPage, PAGES } from './pages.ts'
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const findViolations = async (page: Page) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target.join(' ')) }))
 }
@@ -28,6 +29,21 @@ test('axe catches a missing alt', async ({ page }) => {
   const violations = await findViolations(page)
 
   expect(violations.map(({ id }) => id)).toContain('image-alt')
+})
+
+test('a heading fading in at the bottom edge has no axe violations', async ({ page }) => {
+  const examplePage = PAGES.find(({ name }) => name === 'example')
+  if (!examplePage) throw new Error('PAGES has no example page')
+  await openPage(page, examplePage)
+  await page
+    .locator('[data-reveal] > h3')
+    .first()
+    .evaluate((heading) => {
+      const top = heading.getBoundingClientRect().top + window.scrollY
+      window.scrollTo(0, top - window.innerHeight + 10)
+    })
+
+  expect(await findViolations(page)).toEqual([])
 })
 
 for (const talkPage of PAGES) {
