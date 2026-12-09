@@ -13,7 +13,7 @@ export default defineConfig({
   use: { baseURL },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
+    command: 'npm run preview -- --port 4173 --strictPort',
     url: baseURL,
   },
 })
