@@ -211,11 +211,10 @@ ______________________________________________________________________
 
 ## References
 
-- Unix users shared rc files on mailing lists and Usenet for decades
+- Unix users shared rc files on mailing lists and Usenet for decades: https://arxiv.org/abs/2501.18555
 - 2010: Zach Holman, "Dotfiles Are Meant to Be Forked". He had forked Ryan Bates' dotfiles first.
   - https://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/
   - https://github.com/holman/dotfiles
 - 2012: dotfiles.github.io, the unofficial guide to dotfiles on GitHub: https://dotfiles.github.io
 - Rob Pike, "A lesson in shortcuts" (archived): https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
-- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly
-  - https://missing.csail.mit.edu/2019/dotfiles
+- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly: https://missing.csail.mit.edu/2019/dotfiles
