@@ -45,6 +45,17 @@ runs lint, test, build, and e2e in GitHub Actions; both call the shared `.github
 HTML reports to `reports/`; CI uploads it as the `test-reports` artifact and adds a Vitest job summary. Dependabot opens
 weekly grouped update pull requests (`.github/dependabot.yml`), merged by hand once green.
 
+## Deploy
+
+Every push to `main` publishes to GitHub Pages at <https://leonardobazico.github.io/talks/> once its checks pass:
+`main-pipeline.yml` runs `build-and-test.yml`, which uploads the `dist/` its e2e tests just checked, and the `deploy`
+job publishes it. Each talk lives at `/talks/<slug>/`.
+
+Vite builds with `base: '/talks/'` everywhere, so local URLs carry the prefix too: `http://localhost:5173/talks/`.
+
+One-time setup, already done for this repository: Settings -> Pages -> Source: GitHub Actions. Pages needs the
+repository to stay public; a private repository needs a paid plan.
+
 ## Adding a talk
 
 1. Create `talks/<slug>/talk.md`, where `<slug>` matches `[a-z0-9-]+`, with YAML frontmatter:

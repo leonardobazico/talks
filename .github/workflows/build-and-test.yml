@@ -1,6 +1,11 @@
 name: Build and test
 
-on: workflow_call
+on:
+  workflow_call:
+    inputs:
+      upload-pages-artifact:
+        type: boolean
+        default: false
 
 jobs:
   buildAndTest:
@@ -37,3 +42,9 @@ jobs:
           name: test-reports
           path: reports/
           if-no-files-found: ignore
+
+      - name: Upload Pages artifact
+        if: ${{ inputs.upload-pages-artifact }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist

@@ -320,7 +320,7 @@ git add tests/fixtures/reserved-talks src/build/talks-plugin.ts tests/build/talk
 git commit -m "feat: fail the build when a talk folder is named assets"
 ```
 
-- [ ] **Step 6: Push and watch the main pipeline**
+- [x] **Step 6: Push and watch the main pipeline**
 
 Same commands as Task 1 Step 7. Expected: green.
 
@@ -343,13 +343,13 @@ Outward-facing: confirm with the user before running.
 Run: `gh api -X POST repos/leonardobazico/talks/pages -f build_type=workflow`
 Expected: JSON with `"build_type": "workflow"`. `gh api repos/leonardobazico/talks/pages` no longer returns 404.
 
-- [ ] **Step 2: Resolve action versions**
+- [x] **Step 2: Resolve action versions**
 
 For `actions/upload-pages-artifact` and `actions/deploy-pages`, run
 `gh api repos/<owner>/<repo>/releases/latest -q .tag_name` and pin the major tag (`@vN`), matching the existing style
 (`actions/checkout@v7`, `jdx/mise-action@v5`, `actions/upload-artifact@v7`).
 
-- [ ] **Step 3: Add the Pages upload to `build-and-test.yml`**
+- [x] **Step 3: Add the Pages upload to `build-and-test.yml`**
 
 Add the `upload-pages-artifact` input under `on: workflow_call: inputs:`. Add this as the last step:
 
@@ -361,7 +361,7 @@ Add the `upload-pages-artifact` input under `on: workflow_call: inputs:`. Add th
     path: dist
 ```
 
-- [ ] **Step 4: Add the deploy job to `main-pipeline.yml`**
+- [x] **Step 4: Add the deploy job to `main-pipeline.yml`**
 
 Permissions become `contents: read`, `pages: write`, `id-token: write`. Add concurrency `group: pages`,
 `cancel-in-progress: false`. `buildAndTest` passes `with: upload-pages-artifact: true`. Add:
@@ -379,7 +379,7 @@ deploy:
       uses: actions/deploy-pages@vN
 ```
 
-- [ ] **Step 5: Update docs**
+- [x] **Step 5: Update docs**
 
 - `README.md`: new `## Deploy` section after Commands. Cover the push to `main` -> `main-pipeline.yml` -> checks ->
   deploy flow, the site URL, the one-time setting (Settings -> Pages -> Source: GitHub Actions), and that Pages needs the
@@ -388,7 +388,7 @@ deploy:
 - `talks/example/talk.md`: rename `## CI` to `## CI and deploy` and add the deploy job, the `base: '/talks/'`
   always-on rule (local URLs carry the prefix too), and the `/talks/<slug>/` URL shape (built at `dist/<slug>/`).
 
-- [ ] **Step 6: Verify locally**
+- [x] **Step 6: Verify locally**
 
 Run: `mise exec aqua:rhysd/actionlint@latest -- actionlint` (as in Task 1), then
 `npm run lint && npm test && npm run build && npm run test:e2e`.
@@ -397,7 +397,7 @@ Expected: no findings, all pass.
 Read the workflow files against Review Focus 5. `pull-request.yml` passes no input. The Pages upload is the last step
 of the same job that ran e2e on that `dist`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add .github/workflows README.md talks/example/talk.md

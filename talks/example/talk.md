@@ -129,7 +129,7 @@ scroll updates wait until that scroll ends. An in-page link to a section also mo
 Terminal talks call `renderTitleBanner()` from `src/shared/terminal/banner.ts`, which splits the title at the first
 `: ` into a Pixel Code banner line and a subtitle line, keeping the full title as the heading's accessible name.
 
-## CI
+## CI and deploy
 
 GitHub Actions runs the same checks as pre-commit, defined once in `.github/workflows/build-and-test.yml`:
 
@@ -138,7 +138,12 @@ GitHub Actions runs the same checks as pre-commit, defined once in `.github/work
 | `pull-request.yml`  | every pull request               | `build-and-test.yml` |
 | `main-pipeline.yml` | every push to `main`, or by hand | `build-and-test.yml` |
 
-The repository is trunk-based: a push to `main` is a release candidate, and its pipeline is the gate.
+The repository is trunk-based: a push to `main` is a release candidate, and its pipeline is the gate. Once the checks
+pass, the pipeline's `deploy` job publishes the very `dist/` they tested to GitHub Pages at
+<https://leonardobazico.github.io/talks/>.
+
+Vite builds with `base: '/talks/'`, always, so dev and preview URLs carry the prefix too. A talk in `talks/<slug>/` is
+built to `dist/<slug>/` and served at `/talks/<slug>/`.
 
 ## The lint gate
 
