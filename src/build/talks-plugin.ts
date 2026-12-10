@@ -3,6 +3,7 @@ import type { Connect, Plugin, ViteDevServer } from 'vite'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
+import { TalkError } from './directive.ts'
 import { discoverTalks, type TalkSource } from './discover-talks.ts'
 import { renderIndex } from './index-page.ts'
 import { renderPage } from './page-shell.ts'
@@ -36,6 +37,7 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
       root = resolve(config.root ?? process.cwd())
       if (command !== 'build') return undefined
       const talks = await discoverTalks(talksDir, root)
+      rejectReservedSlug(talks, config.build?.assetsDir ?? 'assets')
       const urls = ['/index.html', ...talks.map((talk) => `/${talk.slug}/index.html`)]
       urls.forEach((url) => pageIds.set(join(root, url), url))
       return { build: { rolldownOptions: { input: [...pageIds.keys()] } } }
@@ -78,6 +80,12 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
       server.middlewares.use(servePages(server, renderUrl))
     },
   }
+}
+
+function rejectReservedSlug(talks: TalkSource[], assetsDir: string): void {
+  const reserved = talks.find((talk) => talk.slug === assetsDir)
+  if (reserved)
+    throw new TalkError(dirname(reserved.markdownPath), 'is reserved for built assets; rename the talk folder')
 }
 
 function servePages(

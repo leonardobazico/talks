@@ -265,7 +265,7 @@ git add vite.config.ts src/build tests/build e2e/pages.ts playwright.config.ts R
 git commit -m "feat: serve talks under the /talks/ base path"
 ```
 
-- [ ] **Step 11: Push and watch the main pipeline**
+- [x] **Step 11: Push and watch the main pipeline**
 
 Same commands as Task 1 Step 7. Expected: green.
 
@@ -283,7 +283,7 @@ Same commands as Task 1 Step 7. Expected: green.
 - Consumes: the build branch of `config` from Task 2, and `TalkError(location: string, message: string)` from
   `src/build/directive.ts`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 test('rejects a talk folder that would overwrite the built assets folder', async () => {
@@ -297,23 +297,23 @@ test('rejects a talk folder that would overwrite the built assets folder', async
 })
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `npm test -- tests/build/talks-plugin.test.ts`
 Expected: FAIL, because the build resolves.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 In the build branch of `config`, throw `new TalkError(<talk folder>, 'is reserved for built assets; rename the talk folder')`
 when a discovered slug equals `config.build?.assetsDir ?? 'assets'`. The talk folder is `dirname(talk.markdownPath)`.
 Add the reserved-name line to the example talk.
 
-- [ ] **Step 4: Run the full gate**
+- [x] **Step 4: Run the full gate**
 
 Run: `npm run lint && npm test && npm run build && npm run test:e2e`
 Expected: all pass. `discovers talks sorted by slug` and `ignores folders without a talk.md` are unaffected.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tests/fixtures/reserved-talks src/build/talks-plugin.ts tests/build/talks-plugin.test.ts talks/example/talk.md

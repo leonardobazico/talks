@@ -22,7 +22,8 @@ into static pages. This page is itself a talk, so it doubles as the reference fo
 
 ### Adding a talk
 
-Create a folder whose name matches `[a-z0-9-]+`, then write the Markdown:
+Create a folder whose name matches `[a-z0-9-]+`, other than `assets`, which the build reserves for its bundled files,
+then write the Markdown:
 
 ```sh
 mkdir talks/my-talk

@@ -117,3 +117,13 @@ test('rejects an invalid talk folder name', async () => {
 test('finds no talks when the talks folder does not exist yet', async () => {
   await expect(discoverTalks('tests/fixtures/missing')).resolves.toEqual([])
 })
+
+test('rejects a talk folder that would overwrite the built assets folder', async () => {
+  const building = build({
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [talksPlugin({ talksDir: 'tests/fixtures/reserved-talks' })],
+    build: { write: false },
+  })
+  await expect(building).rejects.toThrow(/tests\/fixtures\/reserved-talks\/assets .*reserved/)
+})
