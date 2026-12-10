@@ -10,7 +10,7 @@ interface TalkPage {
 }
 
 export const PAGES: readonly TalkPage[] = [
-  { name: 'index', path: '/', heading: 'Talks', wrapsCode: false },
+  { name: 'index', path: '/talks/', heading: 'Talks', wrapsCode: false },
   { name: 'example', path: '/talks/example/', heading: 'How this repo builds talks', wrapsCode: false },
   { name: 'classic', path: '/talks/dotfiles-classic/', heading: 'Dotfiles: your setup as code', wrapsCode: true },
   { name: 'shell', path: '/talks/dotfiles-shell/', heading: 'Dotfiles: your setup as code', wrapsCode: true },

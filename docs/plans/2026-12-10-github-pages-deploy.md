@@ -128,7 +128,7 @@ git add .github/workflows README.md talks/example/talk.md
 git commit -m "ci: run the checks on every push to main through a shared workflow"
 ```
 
-- [ ] **Step 7: Push and watch the main pipeline**
+- [x] **Step 7: Push and watch the main pipeline**
 
 Run: `git push origin main`, then
 `gh run watch --exit-status $(gh run list --workflow main-pipeline.yml --commit $(git rev-parse HEAD) --limit 1 --json databaseId -q '.[0].databaseId')`
@@ -157,7 +157,7 @@ or pre-commit e2e fails.
 - Produces: the plugin's internal URL space is base-relative: `/index.html` for the index, `/<slug>/index.html` for a
   talk, in both build `input` and dev routing. Task 3 reads the build branch of the plugin's `config` hook.
 
-- [ ] **Step 1: Write the failing unit test for index links**
+- [x] **Step 1: Write the failing unit test for index links**
 
 `tests/build/index-page.test.ts`:
 
@@ -168,7 +168,7 @@ test('links each talk under the base path', () => {
 })
 ```
 
-- [ ] **Step 2: Update the existing build and dev tests to the new URL shape**
+- [x] **Step 2: Update the existing build and dev tests to the new URL shape**
 
 - `talks-plugin.test.ts`: add `base: '/talks/'` to the `build()` config. Output paths drop the `talks/` folder
   (`full/index.html`, `bare/index.html`, `linked/index.html`). Index hrefs stay `/talks/bare/` and `/talks/full/`. The
@@ -206,12 +206,12 @@ test('does not treat the bare base path as a talk', async () => {
 
 - `example-talk.test.ts:13`: read `example/index.html`.
 
-- [ ] **Step 3: Run the tests to verify they fail**
+- [x] **Step 3: Run the tests to verify they fail**
 
 Run: `npm test -- tests/build`
 Expected: FAIL. `renderIndex` ignores the base, builds emit `talks/<slug>/`, and dev serves the index at `/`.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 - `vite.config.ts`: `base: '/talks/'`.
 
@@ -229,36 +229,36 @@ Expected: FAIL. `renderIndex` ignores the base, builds emit `talks/<slug>/`, and
     the base-relative path. The slash redirect's `Location` is `${base}${slug}/`. `transformIndexHtml` keeps receiving
     the full request path.
 
-- [ ] **Step 5: Run the unit tests to verify they pass**
+- [x] **Step 5: Run the unit tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 6: Move e2e to the base path**
+- [x] **Step 6: Move e2e to the base path**
 
 - `e2e/pages.ts`: index `path` becomes `/talks/`. Talk paths are already `/talks/<slug>/`.
 
 - `playwright.config.ts`: `webServer.url` becomes `${baseURL}/talks/`; `use.baseURL` stays `http://localhost:4173`.
 
-- [ ] **Step 7: Verify in the dev server (spec, Left to the builder)**
+- [x] **Step 7: Verify in the dev server (spec, Left to the builder)**
 
 Run `npm run dev` and open `http://localhost:5173/talks/` and `http://localhost:5173/talks/dotfiles-blocks/`. Expected:
 the index lists talks with `/talks/<slug>/` links, and the talk renders with its theme, script, and the PixelCode
 banner font. Edit `talks/dotfiles-blocks/talk.md` and confirm the page reloads.
 
-- [ ] **Step 8: Update docs**
+- [x] **Step 8: Update docs**
 
 - `README.md:32`: "`/talks/` lists talks, `/talks/<slug>/` serves one". `README.md:6` (`/talks/example/`) stays.
 
 - `talks/example/talk.md:33`: "The index page at `/talks/` picks it up from the frontmatter, and `/talks/my-talk/`
   serves it."
 
-- [ ] **Step 9: Run the full gate**
+- [x] **Step 9: Run the full gate**
 
 Run: `npm run lint && npm test && npm run build && npm run test:e2e`
 Expected: all pass. `ls dist` shows `index.html`, `assets/`, and one folder per talk, with no `dist/talks/`.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add vite.config.ts src/build tests/build e2e/pages.ts playwright.config.ts README.md talks/example/talk.md

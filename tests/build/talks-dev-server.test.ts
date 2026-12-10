@@ -13,10 +13,11 @@ beforeAll(async () => {
     configFile: false,
     logLevel: 'silent',
     plugins: [talksPlugin({ talksDir: 'tests/fixtures/broken-talks' })],
+    base: '/talks/',
     server: { port: 0, strictPort: false },
   })
   await server.listen()
-  origin = server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? ''
+  origin = new URL(server.resolvedUrls?.local[0] ?? '').origin
 }, 30_000)
 
 afterAll(async () => server.close())
@@ -34,8 +35,19 @@ test('redirects a talk url without trailing slash', async () => {
   expect(response.headers.get('location')).toBe('/talks/ok/')
 })
 
-test('lists every talk on the index even when one talk body is broken', async () => {
+test('leaves the root to vite, which redirects to the base', async () => {
   const response = await get('/')
+  expect(response.status).toBe(302)
+  expect(response.headers.get('location')).toBe('/talks/')
+})
+
+test('does not treat the bare base path as a talk', async () => {
+  const response = await get('/talks')
+  expect(response.status).toBe(404)
+})
+
+test('lists every talk on the index even when one talk body is broken', async () => {
+  const response = await get('/talks/')
   expect(response.status).toBe(200)
   expect(await response.text()).toContain('href="/talks/broken/"')
 })
@@ -47,7 +59,7 @@ test('reports a broken talk with its file and line', async () => {
 })
 
 test('serves assets without rendering talks', async () => {
-  const response = await get('/src/shared/index.css')
+  const response = await get('/talks/src/shared/index.css')
   expect(response.status).toBe(200)
 })
 
@@ -56,6 +68,7 @@ test('starts with an invalid talk folder and reports it on page requests', async
     configFile: false,
     logLevel: 'silent',
     plugins: [talksPlugin({ talksDir: 'tests/fixtures/bad-talks' })],
+    base: '/talks/',
     server: { port: 0, strictPort: false },
   })
   await invalid.listen()

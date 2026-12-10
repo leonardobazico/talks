@@ -17,6 +17,7 @@ beforeAll(async () => {
     configFile: false,
     logLevel: 'silent',
     plugins: [talksPlugin({ talksDir: 'tests/fixtures/talks' })],
+    base: '/talks/',
     build: { outDir, emptyOutDir: true },
   })
 }, 60_000)
@@ -24,8 +25,8 @@ beforeAll(async () => {
 afterAll(() => rmSync(outDir, { recursive: true, force: true }))
 
 test('emits a page per talk', () => {
-  expect(existsSync(join(outDir, 'talks/full/index.html'))).toBe(true)
-  expect(existsSync(join(outDir, 'talks/bare/index.html'))).toBe(true)
+  expect(existsSync(join(outDir, 'full/index.html'))).toBe(true)
+  expect(existsSync(join(outDir, 'bare/index.html'))).toBe(true)
 })
 
 test('index lists talks by title with links', () => {
@@ -35,7 +36,7 @@ test('index lists talks by title with links', () => {
 })
 
 test('page has title, description, and rendered markdown', () => {
-  const page = readOutput('talks/full/index.html')
+  const page = readOutput('full/index.html')
   expect(page).toContain('<title>Full fixture</title>')
   expect(page).toContain('<meta name="color-scheme" content="light dark">')
   expect(page).toContain('<meta name="description" content="A fixture talk with a theme and a script.">')
@@ -43,25 +44,31 @@ test('page has title, description, and rendered markdown', () => {
 })
 
 test('a talk whose talk.md is a symlink builds from the linked source', () => {
-  expect(readOutput('talks/linked/index.html')).toContain('Linked fixture heading</h1>')
+  expect(readOutput('linked/index.html')).toContain('Linked fixture heading</h1>')
 })
 
 test('bare talk has a stylesheet but no theme or script references', () => {
-  const page = readOutput('talks/bare/index.html')
+  const page = readOutput('bare/index.html')
   expect(page).not.toMatch(/theme|<script/)
   expect(page).toMatch(/<link rel="stylesheet"[^>]+\.css">/)
 })
 
 test('full talk bundles its theme into the emitted css', () => {
-  const page = readOutput('talks/full/index.html')
-  const cssHref = /<link rel="stylesheet"[^>]+href="\/(assets\/[^"]+\.css)"/.exec(page)?.[1] ?? ''
+  const page = readOutput('full/index.html')
+  const cssHref = /<link rel="stylesheet"[^>]+href="\/talks\/(assets\/[^"]+\.css)"/.exec(page)?.[1] ?? ''
   expect(readOutput(cssHref)).toContain('rebeccapurple')
+})
+
+test('built pages and stylesheets never double the base path', () => {
+  const page = readOutput('full/index.html')
+  const cssHref = /href="\/talks\/(assets\/[^"]+\.css)"/.exec(page)?.[1] ?? ''
+  for (const text of [page, readOutput('index.html'), readOutput(cssHref)]) expect(text).not.toContain('/talks/talks/')
 })
 
 const SKIP_LINK = '<a class="skip-link" href="#main">Skip to content</a>'
 
 test('talk page and index start with a skip link to one focusable main landmark', () => {
-  for (const html of [readOutput('talks/full/index.html'), readOutput('index.html')]) {
+  for (const html of [readOutput('full/index.html'), readOutput('index.html')]) {
     expect(html).toMatch(new RegExp(`<body>\\s*${SKIP_LINK}`))
     const mainTags = html.match(/<main\b[^>]*>/g) ?? []
     expect(mainTags).toHaveLength(1)
@@ -81,15 +88,15 @@ test('index escapes talk metadata', () => {
 })
 
 test('pages declare the cascade layer order before any stylesheet', () => {
-  const page = readOutput('talks/full/index.html')
+  const page = readOutput('full/index.html')
   const layerOrder = page.search(/<style>@layer reset, ?tokens, ?base, ?layout, ?motion, ?talk;<\/style>/)
   expect(layerOrder).toBeGreaterThan(-1)
   expect(layerOrder).toBeLessThan(page.indexOf('<link rel="stylesheet"'))
 })
 
 test('full talk bundles its script', () => {
-  const page = readOutput('talks/full/index.html')
-  expect(page).toMatch(/<script type="module"[^>]+src="\/assets\/[^"]+\.js"/)
+  const page = readOutput('full/index.html')
+  expect(page).toMatch(/<script type="module"[^>]+src="\/talks\/assets\/[^"]+\.js"/)
 })
 
 test('discovers talks sorted by slug', async () => {

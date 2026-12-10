@@ -27,15 +27,15 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 
 ## Commands
 
-| Command            | What it does                                                 |
-| ------------------ | ------------------------------------------------------------ |
-| `npm run dev`      | Dev server; `/` lists talks, `/talks/<slug>/` serves one     |
-| `npm run build`    | Static site in `dist/`                                       |
-| `npm run preview`  | Serves `dist/`                                               |
-| `npm test`         | Vitest suite                                                 |
-| `npm run test:e2e` | Build, then Playwright and axe browser tests against `dist/` |
-| `npm run lint`     | Typecheck, Prettier, ESLint, habit-hooks coaching on failure |
-| `npm run lint:fix` | Same, with Prettier and ESLint fixes applied                 |
+| Command            | What it does                                                   |
+| ------------------ | -------------------------------------------------------------- |
+| `npm run dev`      | Dev server; `/talks/` lists talks, `/talks/<slug>/` serves one |
+| `npm run build`    | Static site in `dist/`                                         |
+| `npm run preview`  | Serves `dist/`                                                 |
+| `npm test`         | Vitest suite                                                   |
+| `npm run test:e2e` | Build, then Playwright and axe browser tests against `dist/`   |
+| `npm run lint`     | Typecheck, Prettier, ESLint, habit-hooks coaching on failure   |
+| `npm run lint:fix` | Same, with Prettier and ESLint fixes applied                   |
 
 Pre-commit runs lint, test, build, and e2e on every commit, plus mdformat, gitleaks, and the conventional commit check.
 `pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.

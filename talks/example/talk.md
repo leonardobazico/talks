@@ -30,7 +30,7 @@ printf -- '---\ntitle: My talk\ndescription: One sentence about it.\n---\n\n# My
 npm run dev
 ```
 
-The index page at `/` picks it up from the frontmatter, and `/talks/my-talk/` serves it.
+The index page at `/talks/` picks it up from the frontmatter, and `/talks/my-talk/` serves it.
 
 A `talk.md` may be a symlink, so several talks can render one source with different themes:
 `ln -s ../../dotfiles/dotfiles-talk.md talks/dotfiles-classic/talk.md`. The dev server watches the link target too,

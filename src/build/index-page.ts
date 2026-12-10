@@ -6,10 +6,10 @@ export interface TalkSummary {
   description: string
 }
 
-export function renderIndex(talks: TalkSummary[]): string {
+export function renderIndex(talks: TalkSummary[], base: string): string {
   const items = talks.map(
     (talk) =>
-      `<li><a href="/talks/${talk.slug}/">${escapeHtml(talk.title)} <code>${escapeHtml(talk.slug)}</code></a><p>${escapeHtml(talk.description)}</p></li>`,
+      `<li><a href="${base}${talk.slug}/">${escapeHtml(talk.title)} <code>${escapeHtml(talk.slug)}</code></a><p>${escapeHtml(talk.description)}</p></li>`,
   )
   const body = `<h1>Talks</h1>
       <ul>

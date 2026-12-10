@@ -14,16 +14,17 @@ interface TalksPluginOptions {
 }
 
 const INDEX_URLS = new Set(['/', '/index.html'])
-const TALK_URL = /^\/talks\/([^/]+)\/(?:index\.html)?$/
-const TALK_URL_WITHOUT_SLASH = /^\/talks\/([a-z0-9-]+)$/
+const TALK_URL = /^\/([^/]+)\/(?:index\.html)?$/
+const TALK_URL_WITHOUT_SLASH = /^\/([a-z0-9-]+)$/
 
 export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Plugin {
   let root = process.cwd()
+  let base = '/'
   const pageIds = new Map<string, string>()
 
   const renderUrl = async (urlPath: string): Promise<string | undefined> => {
     const talks = await discoverTalks(talksDir, root)
-    if (INDEX_URLS.has(urlPath)) return renderIndexPage(talks, root)
+    if (INDEX_URLS.has(urlPath)) return renderIndexPage(talks, root, base)
     const slug = TALK_URL.exec(urlPath)?.[1]
     const source = talks.find((talk) => talk.slug === slug)
     return source ? renderTalkPage(source, root) : undefined
@@ -35,12 +36,13 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
       root = resolve(config.root ?? process.cwd())
       if (command !== 'build') return undefined
       const talks = await discoverTalks(talksDir, root)
-      const urls = ['/index.html', ...talks.map((talk) => `/talks/${talk.slug}/index.html`)]
+      const urls = ['/index.html', ...talks.map((talk) => `/${talk.slug}/index.html`)]
       urls.forEach((url) => pageIds.set(join(root, url), url))
       return { build: { rolldownOptions: { input: [...pageIds.keys()] } } }
     },
     configResolved(config) {
       root = config.root
+      base = config.base
     },
     resolveId(id) {
       return pageIds.has(id) ? id : undefined
@@ -85,13 +87,16 @@ function servePages(
   return (request, response, next) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return next()
     const urlPath = new URL(request.url ?? '/', 'http://localhost').pathname
-    const slugWithoutSlash = TALK_URL_WITHOUT_SLASH.exec(urlPath)?.[1]
+    const { base } = server.config
+    if (!urlPath.startsWith(base)) return next()
+    const pagePath = urlPath.slice(base.length - 1)
+    const slugWithoutSlash = TALK_URL_WITHOUT_SLASH.exec(pagePath)?.[1]
     if (slugWithoutSlash) {
-      response.writeHead(302, { Location: `/talks/${slugWithoutSlash}/` })
+      response.writeHead(302, { Location: `${base}${slugWithoutSlash}/` })
       return response.end()
     }
-    if (!INDEX_URLS.has(urlPath) && !TALK_URL.test(urlPath)) return next()
-    renderUrl(urlPath)
+    if (!INDEX_URLS.has(pagePath) && !TALK_URL.test(pagePath)) return next()
+    renderUrl(pagePath)
       .then(async (html) => {
         if (html === undefined) return next()
         response.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -101,14 +106,14 @@ function servePages(
   }
 }
 
-async function renderIndexPage(talks: TalkSource[], root: string): Promise<string> {
+async function renderIndexPage(talks: TalkSource[], root: string, base: string): Promise<string> {
   const summaries = await Promise.all(
     talks.map(async (talk) => ({
       slug: talk.slug,
       ...readTalkFrontmatter(await readSource(talk, root), talk.markdownPath),
     })),
   )
-  return renderIndex(summaries)
+  return renderIndex(summaries, base)
 }
 
 async function renderTalkPage(source: TalkSource, root: string): Promise<string> {

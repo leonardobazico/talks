@@ -29,7 +29,7 @@ const writeSource = (heading: string) =>
 
 const withHmrClient = async (steps: (client: HmrClient) => Promise<void>) => {
   const client = { reloads: 0 }
-  const socket = new WebSocket(origin.replace(/^http/, 'ws'), 'vite-hmr')
+  const socket = new WebSocket(`${origin.replace(/^http/, 'ws')}/talks/`, 'vite-hmr')
   const connected = new Promise<void>((resolve) => {
     socket.addEventListener('message', ({ data }) => {
       const { type } = JSON.parse(String(data))
@@ -86,10 +86,11 @@ describe.each(WATCHERS)('with $name', ({ followSymlinks }) => {
       root: talksFolder,
       logLevel: 'silent',
       plugins: [talksPlugin({ talksDir: 'talks' })],
+      base: '/talks/',
       server: { port: 0, strictPort: false, watch: { followSymlinks } },
     })
     await server.listen()
-    origin = server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? ''
+    origin = new URL(server.resolvedUrls?.local[0] ?? '').origin
   }, 30_000)
 
   afterAll(async () => {

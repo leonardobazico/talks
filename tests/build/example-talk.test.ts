@@ -10,7 +10,7 @@ let page = ''
 
 beforeAll(async () => {
   await build({ logLevel: 'silent', build: { outDir, emptyOutDir: true } })
-  page = readFileSync(join(outDir, 'talks/example/index.html'), 'utf8')
+  page = readFileSync(join(outDir, 'example/index.html'), 'utf8')
 }, 60_000)
 
 afterAll(() => rmSync(outDir, { recursive: true, force: true }))
