@@ -128,6 +128,17 @@ scroll updates wait until that scroll ends. An in-page link to a section also mo
 Terminal talks call `renderTitleBanner()` from `src/shared/terminal/banner.ts`, which splits the title at the first
 `: ` into a Pixel Code banner line and a subtitle line, keeping the full title as the heading's accessible name.
 
+## CI
+
+GitHub Actions runs the same checks as pre-commit, defined once in `.github/workflows/build-and-test.yml`:
+
+| Workflow            | Trigger                          | Runs                 |
+| ------------------- | -------------------------------- | -------------------- |
+| `pull-request.yml`  | every pull request               | `build-and-test.yml` |
+| `main-pipeline.yml` | every push to `main`, or by hand | `build-and-test.yml` |
+
+The repository is trunk-based: a push to `main` is a release candidate, and its pipeline is the gate.
+
 ## The lint gate
 
 `npm run lint` runs `scripts/lint.sh`:

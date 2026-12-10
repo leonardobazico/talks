@@ -59,13 +59,13 @@ ______________________________________________________________________
 - Produces: `main-pipeline.yml` with `name: Main pipeline` and job `buildAndTest`. Task 4 adds the deploy job,
   permissions, and concurrency.
 
-- [ ] **Step 1: Write `build-and-test.yml`**
+- [x] **Step 1: Write `build-and-test.yml`**
 
 `on: workflow_call`. Job `buildAndTest` on `ubuntu-latest` carries today's `ci.yml` steps verbatim, in order: Check out,
 Set up Node from mise.toml, Install dependencies, Lint, Unit tests, Build, Install Playwright Chromium, End-to-end tests,
 Upload test reports (`if: ${{ !cancelled() }}`). No `permissions` or `concurrency` here: callers own them.
 
-- [ ] **Step 2: Rename and slim the pull request workflow**
+- [x] **Step 2: Rename and slim the pull request workflow**
 
 `git mv .github/workflows/ci.yml .github/workflows/pull-request.yml`, then:
 
@@ -86,7 +86,7 @@ jobs:
     uses: ./.github/workflows/build-and-test.yml
 ```
 
-- [ ] **Step 3: Write `main-pipeline.yml`**
+- [x] **Step 3: Write `main-pipeline.yml`**
 
 ```yaml
 name: Main pipeline
@@ -104,7 +104,7 @@ jobs:
     uses: ./.github/workflows/build-and-test.yml
 ```
 
-- [ ] **Step 4: Update docs**
+- [x] **Step 4: Update docs**
 
 - `README.md` CI paragraph: every pull request runs the checks through `.github/workflows/pull-request.yml`, every
   push to `main` runs them through `.github/workflows/main-pipeline.yml`, and both call
@@ -113,7 +113,7 @@ jobs:
 - `talks/example/talk.md`: new `## CI` section before `## The lint gate` naming the three workflow files and their
   triggers.
 
-- [ ] **Step 5: Verify locally**
+- [x] **Step 5: Verify locally**
 
 Run: `mise exec aqua:rhysd/actionlint@latest -- actionlint`
 Expected: no findings. If mise cannot fetch it, report that and rely on the pipeline run in Step 7.
@@ -121,7 +121,7 @@ Expected: no findings. If mise cannot fetch it, report that and rely on the pipe
 Run: `npm run lint && npm test && npm run build && npm run test:e2e`
 Expected: all pass, including `example-talk.test.ts` and the navigation e2e with the extra example section.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add .github/workflows README.md talks/example/talk.md

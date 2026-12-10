@@ -40,7 +40,8 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 Pre-commit runs lint, test, build, and e2e on every commit, plus mdformat, gitleaks, and the conventional commit check.
 `pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.
 
-Every pull request runs lint, test, build, and e2e in GitHub Actions (`.github/workflows/ci.yml`). Test runs write JUnit and
+Every pull request (`.github/workflows/pull-request.yml`) and every push to `main` (`.github/workflows/main-pipeline.yml`)
+runs lint, test, build, and e2e in GitHub Actions; both call the shared `.github/workflows/build-and-test.yml`. Test runs write JUnit and
 HTML reports to `reports/`; CI uploads it as the `test-reports` artifact and adds a Vitest job summary. Dependabot opens
 weekly grouped update pull requests (`.github/dependabot.yml`), merged by hand once green.
 

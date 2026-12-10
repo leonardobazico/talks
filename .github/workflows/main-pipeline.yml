@@ -1,0 +1,13 @@
+name: Main pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  buildAndTest:
+    uses: ./.github/workflows/build-and-test.yml
