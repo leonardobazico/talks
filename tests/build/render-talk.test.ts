@@ -1,8 +1,12 @@
-import { expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 
 import { readTalkFrontmatter, renderTalk } from '../../src/build/render-talk.ts'
 
 const talk = (body: string) => `---\ntitle: T\ndescription: D\n---\n\n${body}`
+
+const HIGHLIGHTER_LOAD_TIMEOUT = 30_000
+
+beforeAll(() => renderTalk(talk('```ts\nconst a = 1\n```\n'), 'a.md'), HIGHLIGHTER_LOAD_TIMEOUT)
 
 test('returns frontmatter', async () => {
   expect((await renderTalk(talk('# T'), 'a.md')).frontmatter).toEqual({ title: 'T', description: 'D' })
