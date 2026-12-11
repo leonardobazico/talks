@@ -79,7 +79,7 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
         if (await isReloadNeeded(event, file)) server.ws.send({ type: 'full-reload' })
         if (event === 'unlink') await refreshSourceFiles()
       })
-      server.middlewares.use(servePages(server, renderUrl, hasTalk))
+      server.middlewares.use(servePages(server, base, renderUrl, hasTalk))
     },
   }
 }
@@ -93,13 +93,13 @@ function rejectReservedSlug(talks: TalkSource[], assetsDir: string): void {
 
 function servePages(
   server: ViteDevServer,
+  base: string,
   renderUrl: (urlPath: string) => Promise<string | undefined>,
   hasTalk: (slug: string) => Promise<boolean>,
 ): Connect.NextHandleFunction {
   return (request, response, next) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return next()
     const urlPath = new URL(request.url ?? '/', 'http://localhost').pathname
-    const { base } = server.config
     if (!urlPath.startsWith(base)) return next()
     const pagePath = urlPath.slice(base.length - 1)
     const slugWithoutSlash = TALK_URL_WITHOUT_SLASH.exec(pagePath)?.[1]
