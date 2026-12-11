@@ -22,16 +22,21 @@ ______________________________________________________________________
 ## 2. What a dotfile is
 
 - Plain-text config, hidden because the name starts with `.`
-- [Origin](https://blog.cani.ne.jp/garden/a-history-of-the-ls-command.html): ls would list `.` and `..` in every single directory, clogging the output. This led to the introduction of the check to skip files starting with a dot, which inadvertently gave rise to "hidden files" (dotfiles) in Unix
-- [Cross-Desktop Group (XDG)](https://www.freedesktop.org/): spec that defines where apps keep config, data and cache (`~/.config`, `~/.local/share`, `~/.cache`) instead of cluttering `$HOME`
+- [Origin](https://blog.cani.ne.jp/garden/a-history-of-the-ls-command.html): ls would list `.` and `..` in every single
+  directory, clogging the output. This led to the introduction of the check to skip files starting with a dot, which
+  inadvertently gave rise to "hidden files" (dotfiles) in Unix
+- [Cross-Desktop Group (XDG)](https://www.freedesktop.org/): spec that defines where apps keep config, data and cache
+  (`~/.config`, `~/.local/share`, `~/.cache`) instead of cluttering `$HOME`
 
 ## 3. Command line tools: zsh vs bash vs fish
 
-- Portable Operating System Interface (POSIX): Unix standard written by IEEE for the shell, utilities and system APIs, so scripts run on any compliant Unix. macOS is a certified UNIX.
+- Portable Operating System Interface (POSIX): Unix standard written by IEEE for the shell, utilities and system APIs,
+  so scripts run on any compliant Unix. macOS is a certified UNIX.
 - bash: POSIX-compatible, but not POSIX-only
   - implements the POSIX shell specification but adds substantial extensions beyond it
 - zsh: POSIX-compatible, interactively richer
-  - its real distinguishing strength is interactive use - more powerful globbing patterns, superior tab completion, and highly customizable prompts
+  - its real distinguishing strength is interactive use - more powerful globbing patterns, superior tab completion, and
+    highly customizable prompts
 - fish: not POSIX-compatible, built for interactive use
   - autosuggestions, syntax highlighting, completions out of the box
   - own scripting syntax, so bash snippets from install docs often fail
@@ -47,9 +52,12 @@ ______________________________________________________________________
   - `.zlogout`: login shell exit. Cleanup
   - Each has a system twin in `/etc/` that runs first
 - Every new Terminal or iTerm tab is a login shell, so `.zprofile` runs every time
-  - login shell: the first shell of a session (new macOS tab, `ssh`). Typing `zsh` inside a shell or running a script is not one
-- `/etc/zprofile` runs `path_helper`, which puts system dirs (`/usr/bin`, `/bin`) first and moves anything already in PATH to the end
-  - Set Homebrew in `.zshenv` and `/usr/bin/git` wins over brew's `git`. Set it in `.zprofile` (runs after) and brew wins.
+  - login shell: the first shell of a session (new macOS tab, `ssh`). Typing `zsh` inside a shell or running a script is
+    not one
+- `/etc/zprofile` runs `path_helper`, which puts system dirs (`/usr/bin`, `/bin`) first and moves anything already in
+  PATH to the end
+  - Set Homebrew in `.zshenv` and `/usr/bin/git` wins over brew's `git`. Set it in `.zprofile` (runs after) and brew
+    wins.
 - Demo: `echo` in each file, open a new tab:
 
 ```console
@@ -73,7 +81,8 @@ $ zsh -l
 
 ## 7. One Git identity per client
 
-- Problem: consultants change clients often. A wrong author email or SSH key leaks identities between clients and personal accounts.
+- Problem: consultants change clients often. A wrong author email or SSH key leaks identities between clients and
+  personal accounts.
 - Fix: choose identity by folder with `includeIf`
 
 ```text title="~/code/"
@@ -115,12 +124,15 @@ $ zsh -l
     git config get --show-origin --show-names "${key}";
   done
   ```
-- Gotcha: `includeIf gitdir` does not apply during `git clone` (repo does not exist yet). For the first clone use an SSH host alias (`Host github-acme` in `~/.ssh/config`) or `GIT_SSH_COMMAND`.
-- Onboarding a client: create the client's folder, add a git config include file, generate a client SSH key and register it on their Git host
+- Gotcha: `includeIf gitdir` does not apply during `git clone` (repo does not exist yet). For the first clone use an SSH
+  host alias (`Host github-acme` in `~/.ssh/config`) or `GIT_SSH_COMMAND`.
+- Onboarding a client: create the client's folder, add a git config include file, generate a client SSH key and register
+  it on their Git host
 - Rolling off: delete the folder, the include file and the key (and revoke the key on their host)
 - Confidentiality:
   1. If you happen to be sharing your screen, you don't need to worry about folder name
-  1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
+  2. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a
+     template.
 
 ## 8. Why bother
 
@@ -128,8 +140,8 @@ $ zsh -l
 - Not my idea: engineers have versioned and shared dotfiles for decades
 - Learning: reading other engineers' dotfiles is underrated
   1. Understand your own shell
-  1. Less time on your own setup
-  1. A pattern to standardize team onboarding
+  2. Less time on your own setup
+  3. A pattern to standardize team onboarding
 
 ## 9. Good practices
 
@@ -174,7 +186,8 @@ ______________________________________________________________________
 ## 14. The same idea for coding agents (opencode)
 
 - Harness: the tool that runs the model with your files, shell and config (opencode, Claude Code, Codex)
-  - not a new idea: pre-commit hooks, CI/CD pipelines and DevOps practices have harnessed humans to quality standards for years. Coding agents get the same treatment
+  - not a new idea: pre-commit hooks, CI/CD pipelines and DevOps practices have harnessed humans to quality standards
+    for years. Coding agents get the same treatment
 - Skill: a folder with a `SKILL.md` (plus optional scripts), loaded on demand for a task
 - opencode follows XDG (back to slide 2). Global config in `~/.config/opencode/`:
   - `opencode.json`: model, `permissions`, MCP servers (`mcp.servers`), `plugins`
@@ -195,8 +208,10 @@ ______________________________________________________________________
 - SKILL.md is an open standard
 - opencode reads `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills`
 - Codex reads `.agents/skills` from the working directory up to the repo root, and `~/.agents/skills`
-- Keep your skills in `~/.agents/skills/` (one Stow package), not a tool-specific folder. Switching or mixing harnesses gets cheap.
-- `AGENTS.md` does the same for instructions, at repo root. Global location differs per tool; one Stow package can symlink it into each
+- Keep your skills in `~/.agents/skills/` (one Stow package), not a tool-specific folder. Switching or mixing harnesses
+  gets cheap.
+- `AGENTS.md` does the same for instructions, at repo root. Global location differs per tool; one Stow package can
+  symlink it into each
   - `AGENTS.md` is standing guidance (checks to run before merging), a skill is a workflow invoked for a task
 - Caveat: same files does not mean same interpretation. Test each skill in every harness you use.
   - techniques: evals per harness, and moving steps into deterministic scripts the skill calls
@@ -206,9 +221,11 @@ ______________________________________________________________________
 - `write-user-story`: role, goal, value, INVEST check, Given/When/Then acceptance criteria
 - `write-adr`: draft of context, options, trade-offs, consequences, for team review
 - Trunk-based development: the defaults assume feature branches
-  - models, public skills and harnesses lean toward branch, worktree, PR (e.g. superpowers `using-git-worktrees`, `finishing-a-development-branch`)
+  - models, public skills and harnesses lean toward branch, worktree, PR (e.g. superpowers `using-git-worktrees`,
+    `finishing-a-development-branch`)
   - override in layers: `AGENTS.md` asks, harness permissions and hooks enforce, git hooks enforce for everyone
-  - prefer deterministic over instructions: when a rule can be a script, test, static analysis check or git hook, make it one
+  - prefer deterministic over instructions: when a rule can be a script, test, static analysis check or git hook, make
+    it one
 - Where skills live: client-specific in the client repo, generic workflows in a shared team skills repo
 - Demo: tour `agents-dotfiles` (skills, AGENTS.md, hooks, tests), then `write-user-story` on a rough idea
   - https://github.com/leonardobazico/agents-dotfiles
@@ -223,5 +240,7 @@ ______________________________________________________________________
   - https://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/
   - https://github.com/holman/dotfiles
 - 2012: dotfiles.github.io, the unofficial guide to dotfiles on GitHub: https://dotfiles.github.io
-- Rob Pike, "A lesson in shortcuts" (archived): https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
-- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly: https://missing.csail.mit.edu/2019/dotfiles
+- Rob Pike, "A lesson in shortcuts" (archived):
+  https://web.archive.org/web/20190217232242/https://plus.google.com/+RobPikeTheHuman/posts/R58WgWwN9jp
+- MIT Missing Semester lecture on dotfiles, warns against copying configs blindly:
+  https://missing.csail.mit.edu/2019/dotfiles
