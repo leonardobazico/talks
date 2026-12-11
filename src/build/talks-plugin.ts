@@ -30,6 +30,8 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
     const source = talks.find((talk) => talk.slug === slug)
     return source ? renderTalkPage(source, root) : undefined
   }
+  const hasTalk = async (slug: string): Promise<boolean> =>
+    (await discoverTalks(talksDir, root)).some((talk) => talk.slug === slug)
 
   return {
     name: 'talks',
@@ -77,7 +79,7 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
         if (await isReloadNeeded(event, file)) server.ws.send({ type: 'full-reload' })
         if (event === 'unlink') await refreshSourceFiles()
       })
-      server.middlewares.use(servePages(server, renderUrl))
+      server.middlewares.use(servePages(server, renderUrl, hasTalk))
     },
   }
 }
@@ -92,6 +94,7 @@ function rejectReservedSlug(talks: TalkSource[], assetsDir: string): void {
 function servePages(
   server: ViteDevServer,
   renderUrl: (urlPath: string) => Promise<string | undefined>,
+  hasTalk: (slug: string) => Promise<boolean>,
 ): Connect.NextHandleFunction {
   return (request, response, next) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return next()
@@ -101,8 +104,14 @@ function servePages(
     const pagePath = urlPath.slice(base.length - 1)
     const slugWithoutSlash = TALK_URL_WITHOUT_SLASH.exec(pagePath)?.[1]
     if (slugWithoutSlash) {
-      response.writeHead(302, { Location: `${base}${slugWithoutSlash}/` })
-      return response.end()
+      hasTalk(slugWithoutSlash)
+        .then((exists) => {
+          if (!exists) return next()
+          response.writeHead(302, { Location: `${base}${slugWithoutSlash}/` })
+          response.end()
+        })
+        .catch(next)
+      return undefined
     }
     if (!INDEX_URLS.has(pagePath) && !TALK_URL.test(pagePath)) return next()
     renderUrl(pagePath)

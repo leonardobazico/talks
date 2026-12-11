@@ -35,6 +35,12 @@ test('redirects a talk url without trailing slash', async () => {
   expect(response.headers.get('location')).toBe('/talks/ok/')
 })
 
+test('does not redirect a url without trailing slash that names no talk', async () => {
+  const response = await get('/talks/missing')
+  expect(response.headers.get('location')).toBeNull()
+  expect(response.status).toBe(404)
+})
+
 test('leaves the root to vite, which redirects to the base', async () => {
   const response = await get('/')
   expect(response.status).toBe(302)
@@ -73,6 +79,22 @@ test('starts with an invalid talk folder and reports it on page requests', async
   })
   await invalid.listen()
   const response = await fetch(`${invalid.resolvedUrls?.local[0] ?? ''}`)
+  await invalid.close()
+  expect(response.status).toBe(500)
+  expect(await response.text()).toContain('Bad_Name')
+})
+
+test('reports an invalid talk folder on a url without trailing slash', async () => {
+  const invalid = await createServer({
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [talksPlugin({ talksDir: 'tests/fixtures/bad-talks' })],
+    base: '/talks/',
+    server: { port: 0, strictPort: false },
+  })
+  await invalid.listen()
+  const invalidOrigin = new URL(invalid.resolvedUrls?.local[0] ?? '').origin
+  const response = await fetch(`${invalidOrigin}/talks/anything`, { redirect: 'manual' })
   await invalid.close()
   expect(response.status).toBe(500)
   expect(await response.text()).toContain('Bad_Name')
