@@ -84,8 +84,9 @@ export function talksPlugin({ talksDir = 'talks' }: TalksPluginOptions = {}): Pl
 
 function rejectReservedSlug(talks: TalkSource[], assetsDir: string): void {
   const reserved = talks.find((talk) => talk.slug === assetsDir)
-  if (reserved)
+  if (reserved) {
     throw new TalkError(dirname(reserved.markdownPath), 'is reserved for built assets; rename the talk folder')
+  }
 }
 
 function servePages(
