@@ -18,6 +18,7 @@ beforeAll(async () => {
   })
   await server.listen()
   origin = new URL(server.resolvedUrls?.local[0] ?? '').origin
+  await get('/talks/ok/')
 }, 30_000)
 
 afterAll(async () => server.close())
