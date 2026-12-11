@@ -56,24 +56,27 @@ for (const talkPage of TERMINAL_PAGES) {
 
     test('a long code line wraps with an empty gutter on its continuation rows', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 })
-      const longestLine = page.locator('[id="7-one-git-identity-per-client"] .line', { hasText: 'sshCommand' })
+      const layouts = await page.locator('pre .line').evaluateAll((lines) =>
+        lines.map((line) => {
+          const range = document.createRange()
+          range.selectNodeContents(line)
+          const rects = [...range.getClientRects()]
+          const rowTops = [...new Set(rects.map(({ top }) => Math.round(top)))]
+          const rowLefts = rowTops.map((top) =>
+            Math.min(...rects.filter((rect) => Math.round(rect.top) === top).map(({ left }) => left)),
+          )
+          const gutterRight = line.getBoundingClientRect().left + parseFloat(getComputedStyle(line, '::before').width)
+          return { rowLefts, gutterRight }
+        }),
+      )
+      const wrappedLayouts = layouts.filter(({ rowLefts }) => rowLefts.length > 1)
 
-      const layout = await longestLine.evaluate((line) => {
-        const range = document.createRange()
-        range.selectNodeContents(line)
-        const rects = [...range.getClientRects()]
-        const rowTops = [...new Set(rects.map(({ top }) => Math.round(top)))]
-        const rowLefts = rowTops.map((top) =>
-          Math.min(...rects.filter((rect) => Math.round(rect.top) === top).map(({ left }) => left)),
-        )
-        const gutterRight = line.getBoundingClientRect().left + parseFloat(getComputedStyle(line, '::before').width)
-        return { rowLefts, gutterRight }
-      })
-
-      const [firstRowLeft = 0, ...continuationLefts] = layout.rowLefts
-      expect(continuationLefts).not.toHaveLength(0)
-      expect(firstRowLeft).toBeGreaterThan(layout.gutterRight)
-      for (const left of continuationLefts) expect(left).toBeGreaterThan(firstRowLeft)
+      expect(wrappedLayouts).not.toHaveLength(0)
+      for (const { rowLefts, gutterRight } of wrappedLayouts) {
+        const [firstRowLeft = 0, ...continuationLefts] = rowLefts
+        expect(firstRowLeft).toBeGreaterThan(gutterRight)
+        for (const left of continuationLefts) expect(left).toBeGreaterThan(firstRowLeft)
+      }
     })
 
     test('code blocks that do not scroll leave the tab order, scrolling ones stay named regions', async ({ page }) => {
