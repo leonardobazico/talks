@@ -171,8 +171,8 @@ alone do not prove conformance), the skip link moves focus
 into `main`, and no page overflows horizontally or logs a console error. It also runs gitleaks, mdformat, and the
 conventional commit check from `committed.toml`.
 
-The same gate runs in GitHub Actions on every pull request (`.github/workflows/pull-request.yml`), with Node again taken from
-`mise.toml`. Both suites write JUnit files, and Playwright an HTML report, to `reports/` (`vite.config.ts`,
+The same gate runs in GitHub Actions on every pull request (`.github/workflows/pull-request.yml`), with Node again
+taken from `mise.toml`. Both suites write JUnit files, and Playwright an HTML report, to `reports/` (`vite.config.ts`,
 `playwright.config.ts`), locally and in CI. CI uploads that folder as the `test-reports` artifact, even when a step
 fails, and Vitest adds a job summary and failure annotations there. Work lands on `main` directly; Dependabot's weekly pull requests are the one exception. npm minor and patch
 updates arrive grouped, each major on its own, and action updates grouped. They are merged by hand once green.
