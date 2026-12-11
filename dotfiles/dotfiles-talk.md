@@ -107,10 +107,17 @@ $ zsh -l
 
 - Trailing `/` in `gitdir:` matches everything below the folder
 - `IdentitiesOnly=yes` stops ssh-agent offering the wrong key first
-- Verify: `git config --show-origin user.email`
+- Verify:
+  ```shell
+  git config --show-origin user.email
+  # or
+  for key in user.name user.email user.signingkey commit.gpgsign tag.gpgsign core.sshCommand core.hooksPath; do
+    git config get --show-origin --show-names "${key}";
+  done
+  ```
 - Gotcha: `includeIf gitdir` does not apply during `git clone` (repo does not exist yet). For the first clone use an SSH host alias (`Host github-acme` in `~/.ssh/config`) or `GIT_SSH_COMMAND`.
-- Onboarding a client: add folder, include file, key
-- Rolling off: delete client folder and ssh config, everything is gone. Nothing else changes.
+- Onboarding a client: create the client's folder, add a git config include file, generate a client SSH key and register it on their Git host
+- Rolling off: delete the folder, the include file and the key (and revoke the key on their host)
 - Confidentiality:
   1. If you happen to be sharing your screen, you don't need to worry about folder name
   1. client names and emails stay out of a public repo. Private repo or git-ignored `clients/` folder, track only a template.
