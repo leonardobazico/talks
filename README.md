@@ -37,8 +37,10 @@ installs the [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-gu
 | `npm run lint` | Typecheck, Prettier, ESLint, habit-hooks coaching on failure |
 | `npm run lint:fix` | Same, with Prettier and ESLint fixes applied |
 
-Pre-commit runs lint, test, build, and e2e on every commit, plus mdformat, gitleaks, and the conventional commit check.
-`pre-commit install` also installs a pre-push hook that scans the full history with gitleaks.
+Pre-commit runs lint, test, build, and e2e on commit, plus mdformat, gitleaks, and the conventional commit check. Lint
+skips a commit whose staged files are all Markdown; test, build, and e2e skip one whose staged files are all docs,
+workflows, or lint tooling. CI runs all four regardless. `pre-commit install` also installs a pre-push hook that scans
+the full history with gitleaks.
 
 Every pull request (`.github/workflows/pull-request.yml`) and every push to `main`
 (`.github/workflows/main-pipeline.yml`) runs lint, test, build, and e2e in GitHub Actions; both call the shared

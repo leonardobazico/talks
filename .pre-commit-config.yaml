@@ -50,28 +50,42 @@ repos:
         entry: mise exec -- npm run lint
         language: system
         pass_filenames: false
-        always_run: true
+        exclude: (\.md$|(^|/)LICENSE$|\.woff2$)
 
       - id: test
         name: test (vitest)
         entry: mise exec -- npm test
         language: system
         pass_filenames: false
-        always_run: true
+        exclude: &docs-and-tooling-only |
+          (?x)^(
+            [^/]+\.md|
+            docs/.*|
+            \.github/.*|
+            \.habit-hooks/.*|
+            scripts/lint\.sh|
+            \.pre-commit-config\.yaml|
+            committed\.toml|
+            \.mdformat\.toml|
+            \.prettierignore|
+            \.gitignore|
+            (eslint|prettier)\.config\.mjs|
+            knip\.json
+          )$
 
       - id: build
         name: build (vite)
         entry: mise exec -- npm run build
         language: system
         pass_filenames: false
-        always_run: true
+        exclude: *docs-and-tooling-only
 
       - id: e2e
         name: e2e (playwright, axe)
         entry: mise exec -- npx playwright test
         language: system
         pass_filenames: false
-        always_run: true
+        exclude: *docs-and-tooling-only
 
       - id: gitleaks-history
         name: gitleaks (full history)

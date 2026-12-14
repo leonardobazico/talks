@@ -168,7 +168,9 @@ Pre-commit runs lint, test, build, and e2e through `mise exec`, so hooks use the
 e2e hook runs the Playwright suite in `e2e/` against the `dist` the build hook just produced: axe runs its automated
 checks tagged WCAG 2.2 AA on every page with reduced motion, so half-faded reveals are not measured (automated checks
 alone do not prove conformance), the skip link moves focus into `main`, and no page overflows horizontally or logs a
-console error. It also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.
+console error. Lint skips a commit whose staged files are all Markdown; test, build, and e2e skip one whose staged files
+are all docs, workflows, or lint tooling (the `exclude` patterns in `.pre-commit-config.yaml`), and CI still runs all
+four. It also runs gitleaks, mdformat, and the conventional commit check from `committed.toml`.
 
 The same gate runs in GitHub Actions on every pull request (`.github/workflows/pull-request.yml`), with Node again taken
 from `mise.toml`. Both suites write JUnit files, and Playwright an HTML report, to `reports/` (`vite.config.ts`,
