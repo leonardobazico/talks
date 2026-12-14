@@ -50,6 +50,8 @@ repos:
         entry: mise exec -- npm run lint
         language: system
         pass_filenames: false
+        types: []
+        types_or: [file, symlink]
         exclude: (\.md$|(^|/)LICENSE$|\.woff2$)
 
       - id: test
@@ -57,6 +59,8 @@ repos:
         entry: mise exec -- npm test
         language: system
         pass_filenames: false
+        types: []
+        types_or: [file, symlink]
         exclude: &docs-and-tooling-only |
           (?x)^(
             [^/]+\.md|
@@ -78,6 +82,8 @@ repos:
         entry: mise exec -- npm run build
         language: system
         pass_filenames: false
+        types: []
+        types_or: [file, symlink]
         exclude: *docs-and-tooling-only
 
       - id: e2e
@@ -85,6 +91,8 @@ repos:
         entry: mise exec -- npx playwright test
         language: system
         pass_filenames: false
+        types: []
+        types_or: [file, symlink]
         exclude: *docs-and-tooling-only
 
       - id: gitleaks-history
