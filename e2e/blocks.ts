@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test'
 
 import { PAGES } from './pages.ts'
 
-const blocksPage = PAGES.find(({ name }) => name === 'blocks')
-if (!blocksPage) throw new Error('PAGES has no blocks page')
+const blocksPage = PAGES.find(({ name }) => name === 'dotfiles')
+if (!blocksPage) throw new Error('PAGES has no dotfiles page')
 export const BLOCKS = blocksPage
 
 export const SCENE_SECTION = '7-one-git-identity-per-client'
